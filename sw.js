@@ -1,6 +1,6 @@
 // Keeps the app working offline. The version in CACHE always equals APP_VERSION in index.html (rebuild.py sets both).
 const PREFIX = 'pot-and-penny-';
-const CACHE = "pot-and-penny-1.1.0";
+const CACHE = "pot-and-penny-1.2.0";
 const PAGE = './', TEST = 'selftest.html';
 const FILES = [PAGE, TEST, 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png'];
 // On a stuck connection (a store basement), stop waiting and open the saved page.

@@ -77,9 +77,12 @@ test('every ingredient is used in its steps, roughly', () => {
   for (const r of L.RECIPES) { const s = r.steps.join(' ').toLowerCase(); for (const k in r.need) assert.ok(s.includes(words[k] || k), r.id + ' never uses ' + k); }
 });
 test('store links hold odd names safely', () => {
-  for (const s of ['Walmart', 'Target']) for (const n of ['mac & cheese', 'a#b?c=d', '100% juice', 'jalapeño']) {
-    const u = new URL(L.storeUrl(s, n)); assert.equal(u.searchParams.get(s === 'Walmart' ? 'q' : 'searchTerm'), n); assert.match(u.host, /^www\.(walmart|target)\.com$/);
+  for (const s of ['Walmart', 'Target', 'Web']) for (const n of ['mac & cheese', 'a#b?c=d', '100% juice', 'jalapeño']) {
+    const u = new URL(L.storeUrl(s, n)); assert.equal(u.searchParams.get(s === 'Target' ? 'searchTerm' : 'q'), (s === 'Web' ? 'buy ' : '') + n); assert.equal(u.host, {Walmart:'www.walmart.com', Target:'www.target.com', Web:'www.google.com'}[s]);
   }
+});
+test('no store names in hidden page tags, which both stores’ terms rule out', () => {
+  for (const tag of src.match(/<(meta|title|link)\b[^>]*>/g)) assert.doesNotMatch(tag, /walmart|target(?!=)|google/i);
 });
 test('bad saved data turns into something safe', () => {
   for (const bad of [null, 5, 'x', [], {v:9}, {v:1, picks:5, custom:'x', checked:null, filters:{}}]) assert.deepEqual(L.readState(bad), L.fresh());

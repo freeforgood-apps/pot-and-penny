@@ -17,7 +17,7 @@ Anyone standing in the kitchen wondering what's for dinner, with a budget to kee
 - **Search:** find a recipe by its name, type or any ingredient.
 - **Diet filters:** vegetarian, no dairy, no wheat or oats, no peanuts, high protein, and 30 minutes or less.
 - **One shopping list:** every recipe you pick adds up into one list, grouped by aisle. Make more or less of a recipe, check things off, and add your own extras.
-- **Store links:** every item opens a search on Walmart's or Target's own website.
+- **Store and web links:** every item opens a search on Walmart's or Target's own website, or a web search that can turn up any store.
 - **Your own recipes:** type one ingredient per line, and they join the same list.
 - **Prices:** type what one pack costs at each store. The app works out the total for whole packs, and which store is cheaper on the items priced at both.
 - **Backups:** save a backup file or copy a backup code from **Backups** at the top of the app. It also keeps a copy from each of the last 3 days you opened it, and reminds you now and then to back up.
@@ -37,6 +37,7 @@ Results are tied to the version and date they were run. When the app changes, th
 
 | Version | Date | Browser and device | Result |
 |---|---|---|---|
+| 1.2.0 | Dec 31, 2026 | Headless Chrome on Linux, 3 sizes | ✓ Passed, 174 automated checks |
 | 1.1.0 | Dec 31, 2026 | Safari 27.4 on a real iPhone, on the live site, in dark mode | ✓ Passed, 174 automated checks |
 | 1.1.0 | Dec 31, 2026 | Headless Chrome on Linux, 3 sizes | ✓ Passed, 174 automated checks |
 | 1.0.1 | Dec 31, 2026 | Safari 27.4 on a real iPhone, on the live site, in dark mode | ✓ Passed, 136 automated checks |
@@ -61,7 +62,7 @@ Open **selftest.html** in any browser (the app's About screen links to it) and t
 
 - No accounts, ads, analytics or tracking.
 - Your recipes, list and prices save on this device automatically. Nothing is sent anywhere. Back up now and then, and you can always get them back.
-- A store button opens that store's own website with the item's name in the search. From there, the store's own privacy rules apply.
+- A store button opens that store's own website with the item's name in the search. **Web** does the same on Google. From there, that website's own privacy rules apply.
 - Backup files and codes aren't locked with a password, so keep them somewhere only you can see.
 - Like any site, GitHub Pages logs visitors' IP addresses for security; see the [GitHub Privacy Statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).
 
@@ -73,7 +74,7 @@ Buttons are at least 44 pixels tall, text can be zoomed, and light and dark both
 
 - Diet tags and protein numbers are a guide, not medical advice. Brands differ, so check the label if you have an allergy.
 - Prices are the ones you type in. The app never looks them up, and totals are before tax.
-- Pot & Penny is not affiliated with Walmart® or Target®.
+- Pot & Penny is not affiliated with Walmart®, Target® or Google™.
 
 ## About the recipes
 

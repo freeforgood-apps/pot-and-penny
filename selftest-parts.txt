@@ -181,10 +181,10 @@ const STEPS = [
 ['Store links', () => {
   wipe(); pick('bean-tacos'); tap('t-list');
   const links = [...document.querySelectorAll('#aisles .shops a')], at = links.map(a => new URL(a.href));
-  same('two for every item', links.length, 20);
-  ok('they only go to the two stores', at.every((u, i) => u.protocol === 'https:' && u.host === (i % 2 ? 'www.target.com' : 'www.walmart.com')));
+  same('three for every item', links.length, 30);
+  ok('they only go to the two stores and the web search', at.every((u, i) => u.protocol === 'https:' && u.host === ['www.walmart.com', 'www.target.com', 'www.google.com'][i % 3]));
   ok('they don’t tell the store where you came from', links.every(a => a.rel.includes('noreferrer') && a.rel.includes('noopener')));
-  ok('they search for the item', at.some(u => u.searchParams.get('q') === 'canned black beans') && at.some(u => u.searchParams.get('searchTerm') === 'canned black beans'));
+  ok('they search for the item', at.some(u => u.searchParams.get('q') === 'canned black beans') && at.some(u => u.searchParams.get('searchTerm') === 'canned black beans') && at.some(u => u.searchParams.get('q') === 'buy canned black beans'));
 }],
 ['Saving on this device', () => {
   fillUp(); const before = all();

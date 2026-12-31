@@ -12,6 +12,8 @@ A free web app (project type 1) for picking recipes and getting one shopping lis
 
 ## Decisions
 - **Never fetch store prices.** Walmart's and Target's terms don't allow automated collecting, so the app only links to their search pages. Prices are typed in by the person and stay on their device. Paid lookup services scrape too, so they're out.
+- **No store names in the page's hidden tags.** Both stores' terms rule out their names in meta tags (checked Dec 31, 2026), so a test looks for them. Their names stay only where people can see them, next to "not affiliated". Plain links to their search pages aren't ruled out in the parts of the terms that were read, but framing, scraping and commercial use are, so the app stays free with no ads or paid links.
+- **The Web button is a plain Google search** (the owner wanted a general search next to the stores, and chose Google over a more private one), so any store can turn up. It only sends the item's name, and only when tapped, like the store buttons.
 - **The list adds up in 48ths** (48 = 1 cup, 1 onion, 1 can), so quarters, thirds and teaspoons stay exact. Built-in recipes are still written in quarters. Saved data is version 2 because of this; version 1 converts by itself.
 - **Your own recipes keep the lines as typed.** The app reads them fresh each time, so a better reader helps old recipes too. Lines it knows join the built-in item; the rest get their own line under Other.
 - **Diet tags on your own recipes are ticked by hand,** since the app can't know what's in them.
@@ -45,10 +47,11 @@ A free web app (project type 1) for picking recipes and getting one shopping lis
 - **Look** (approved in the plan): cream, deep green, tomato red, Figtree font, light and dark. This is now the shared look for new freeforgood-apps apps.
 
 ## Where things stand
-Version 1.1.0 (2026-12-31) is live (tagged, and the site serves it): a shorter home page with a drop-down for each recipe type, search, and 50 built-in recipes (12 before). It passes the release check in headless Chrome. Its self-test passed on the live site in Safari 27.4 on a real iPhone (174 checks, 2026-12-31). Still untested on a real iPhone: the share sheet, the Home Screen app and VoiceOver. The Walmart link still needs a real tap. Nobody has cooked the 38 new recipes from the app yet; they were checked on paper only. The private preview page still has 0.4.0.
+Version 1.2.0 (2026-12-31) adds a Web search button to every item on the list and takes the store names out of the hidden page tags. It passes the release check in headless Chrome. Version 1.1.0 (2026-12-31) came just before it: a shorter home page with a drop-down for each recipe type, search, and 50 built-in recipes (12 before). It passes the release check in headless Chrome. The 1.1.0 self-test passed on the live site in Safari 27.4 on a real iPhone (174 checks, 2026-12-31). Still untested on a real iPhone: 1.2.0, the share sheet, the Home Screen app and VoiceOver. The Walmart link still needs a real tap. Nobody has cooked the 38 new recipes from the app yet; they were checked on paper only. The private preview page still has 0.4.0.
 
 ## Next up
-1. Code scanning's first results need a look, if the owner hasn't already (Claude's connection can't read them).
+1. The 1.2.0 self-test on a real iPhone, on the live site.
+2. Code scanning's first results need a look, if the owner hasn't already (Claude's connection can't read them).
 
 **GitHub settings already on** (checked 2026-12-30): Pages from `main`, a ruleset on `main` that blocks deleting it and force pushes, secret scanning with push protection, private vulnerability reporting, code scanning (CodeQL default setup), dependency graph, Dependabot, vulnerability and malware alerts, security updates. Actions are limited to GitHub's own and this org's, must be pinned to a full commit, and get read-only access; GitHub's own Pages build works with that. **Enforce HTTPS** in Pages couldn't be checked from here.
 
