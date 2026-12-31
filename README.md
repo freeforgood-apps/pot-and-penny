@@ -35,6 +35,7 @@ Results are tied to the version and date they were run. When the app changes, th
 
 | Version | Date | Browser and device | Result |
 |---|---|---|---|
+| 1.0.1 | Dec 31, 2026 | Headless Chrome on Linux, 3 sizes | ✓ Passed, 136 automated checks |
 | 1.0.0 | Dec 30, 2026 | Safari 27.4 on a real iPhone, on the live site, in dark mode | ✓ Passed, 136 automated checks |
 | 1.0.0 | Dec 30, 2026 | Chrome (Blink engine) on Linux, headless: full check at phone size, small phone size in dark mode and desktop size | ✓ Passed, 136 automated checks at each size |
 | 1.0.0 | Dec 30, 2026 | WebKitGTK 2.52 on Linux (the same engine family as Safari, but not an iPhone), at phone and desktop size | ✓ Passed, 136 automated checks at each size |

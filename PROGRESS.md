@@ -40,11 +40,10 @@ A free web app (project type 1) for picking recipes and getting one shopping lis
 - **Look** (approved in the plan): cream, deep green, tomato red, Figtree font, light and dark. This is now the shared look for new freeforgood-apps apps.
 
 ## Where things stand
-Version 1.0.0 is the first release: recipes, list, store links, your own recipes, typed prices with totals, backups with restore, daily copies and reminders, install, offline, About and the self-test. It passes in headless Chrome and on WebKitGTK (Safari's engine family, on Linux). The full security and accessibility checks are done; the one problem they found (the bottom bar covering the focused button) is fixed. It's live since 2026-12-30, and the self-test passed there in Safari 27.4 on a real iPhone (136 checks). Still untested on a real iPhone: the share sheet, the Home Screen app and VoiceOver. The Walmart link still needs a real tap. The private preview page still has 0.4.0.
+Version 1.0.1 (2026-12-31) is the live release once Pages finishes building: 1.0.0 (recipes, list, store links, your own recipes, typed prices with totals, backups with restore, daily copies and reminders, install, offline, About and the self-test) plus a little more room under a dialog's buttons. It passes the release check in headless Chrome. 1.0.0 also passed on WebKitGTK (Safari's engine family, on Linux), and its self-test passed on the live site in Safari 27.4 on a real iPhone (136 checks). Still to do: the self-test on a real iPhone for 1.0.1. Still untested on a real iPhone: the share sheet, the Home Screen app and VoiceOver. The Walmart link still needs a real tap. The private preview page still has 0.4.0.
 
 ## Next up
 1. Code scanning's first results need a look, if the owner hasn't already (Claude's connection can't read them).
-2. Offer to add `rebuild.py`, `sw.js` and the self-test to the toolkit as templates.
 
 **GitHub settings already on** (checked 2026-12-30): Pages from `main`, a ruleset on `main` that blocks deleting it and force pushes, secret scanning with push protection, private vulnerability reporting, code scanning (CodeQL default setup), dependency graph, Dependabot, vulnerability and malware alerts, security updates. Actions are limited to GitHub's own and this org's, must be pinned to a full commit, and get read-only access; GitHub's own Pages build works with that. **Enforce HTTPS** in Pages couldn't be checked from here.
 

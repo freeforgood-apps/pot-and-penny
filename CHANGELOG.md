@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.1 (2026-12-31)
+- Accessibility: on very narrow screens, a recipe's buttons get taller once it's on your list. The dialog now leaves a little more room for them when you move around with a keyboard.
+- Tested: 27 logic tests, in 7 time zones; the toolkit's release check (the self-test's 136 checks in headless Chrome at 3 sizes, the accessibility checker at 4 sizes in light and dark, the privacy lock, versions and security patterns); the accessibility checker on 3 more screens that take several taps; the recipe dialog's button row measured at 320, 390 and 1280 px wide, before and after adding the recipe (85 px at its tallest, 92 px of room). Not tested on a real iPhone.
+
 ## 1.0.0 (2026-12-30)
 - The first release. Pick from 12 cheap, easy recipes or add your own, get one shopping list with Walmart and Target links, and keep track of what things cost. No account, no ads, no tracking.
 - Accessibility: when you move around with a keyboard, the bottom bar no longer covers the button you're on, and neither do the buttons at the bottom of a dialog.
