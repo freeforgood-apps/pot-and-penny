@@ -23,6 +23,15 @@ Version 0.1.0. Stage 1 works. There's also a private preview page, which keeps i
 3. Install and offline: manifest, icons, `sw.js`, About screen.
 4. Self-test page, `rebuild.py`, `how-to-update.md`, the tag workflow, full README, then the first release. The repo goes public only after the owner says yes.
 
+**Security settings to turn on the day the repo goes public** (GitHub's free plan doesn't offer them on a private repo, or they only matter once it's public):
+- A ruleset on `main` that blocks deleting it and force pushes
+- Secret scanning with push protection
+- Private vulnerability reporting (`SECURITY.md` points people to it)
+- Code scanning (CodeQL default setup)
+- **Enforce HTTPS** in Pages
+
+Already on (checked 2026-12-30): dependency graph, Dependabot, vulnerability and malware alerts, security updates. Actions are limited to GitHub's own and this org's, must be pinned to a full commit, and get read-only access.
+
 **Done when:**
 - You can pick a recipe, tap once, and get a checklist, then open any ingredient at either store. *(Built; the Walmart link still needs a real tap.)*
 - Your recipes, prices and checkmarks are still there after you close it, even offline.
