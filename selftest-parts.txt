@@ -282,11 +282,14 @@ const STEPS = [
     ok(where + ': boxes don’t make the screen zoom', !tiny, tiny && name(tiny));
   };
   for (const [t, name] of [['t-recipes', 'Recipes'], ['t-list', 'My list'], ['t-prices', 'Prices']]) { tap(t); look(name); }
+  // For people using a keyboard: the page scrolls far enough that the bottom buttons never cover the one in use.
+  const clear = (scroller, bar) => parseFloat(getComputedStyle(scroller).scrollPaddingBottom) >= bar.getBoundingClientRect().height;
+  ok('the bottom bar can’t cover the button in use', clear(document.documentElement, document.querySelector('nav')));
   tap(labelled('Size of the pack you buy')); look('Pack size'); closeDialog();
   tap('t-recipes');
   tap('s-bean-tacos'); look('A recipe'); closeDialog();
   tap('s-r-test'); look('Your recipe'); tap('editOwn'); look('The recipe form'); closeDialog();
-  tap('openBk'); look('Backups'); closeDialog();
+  tap('openBk'); look('Backups'); ok('the Close button can’t cover the button in use', clear($('dlg'), document.querySelector('#dlg .row'))); closeDialog();
   tap('openAbout'); look('About'); ok('About shows this version', say('ab-ver') === 'Version ' + APP_VERSION); closeDialog();
 }],
 ['Privacy lock', async () => {

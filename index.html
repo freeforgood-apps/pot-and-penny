@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Vkg+QJGqxNc8mfVQFyThLOXJf9LV3/Kl58sdtZvXrD8='; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src data:; connect-src 'none'; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'; frame-src 'none'; media-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Yg9F8RrqsUCo8M/OSushmNxzOfQ3MeutkvR+dSkderA='; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src data:; connect-src 'none'; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'; frame-src 'none'; media-src 'none'">
 <meta name="referrer" content="no-referrer">
 <!-- install -->
 <meta name="theme-color" content="#1c5637">
@@ -23,6 +23,8 @@
 :root[data-theme=dark]{color-scheme:dark;--bg:#141c16;--card:#1e2921;--ink:#f3eee0;--soft:#b9c2b0;--line:#7f8c7c;--hair:#334036;--green:#1c5637;--on:#ffffff;--red:#ff9a85;--tint:#2b3c2f;--ok:#9fd6ae}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
+/* Keeps the focused button clear of the bottom bar (and of the buttons stuck to the bottom of a dialog). */
+html{scroll-padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 body{background:var(--bg);color:var(--ink);font:17px/1.5 Figtree,-apple-system,"Segoe UI",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 h1,h2,h3,p,ul,ol{margin:0}
 button,input{font:inherit;color:inherit}
@@ -128,7 +130,7 @@ fieldset{border:0;margin:0;padding:0}
 .tick input{width:24px;height:24px;accent-color:var(--green);flex:none;margin:0}
 .duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start}
 .danger{color:var(--red)!important;box-shadow:inset 0 0 0 1.5px var(--red)!important}
-dialog{border:0;padding:0;background:var(--card);color:var(--ink);width:min(680px,100%);max-width:100%;max-height:92dvh;margin:auto auto 0;border-radius:22px 22px 0 0;overflow-y:auto;overscroll-behavior:contain}
+dialog{border:0;padding:0;background:var(--card);color:var(--ink);width:min(680px,100%);max-width:100%;max-height:92dvh;margin:auto auto 0;border-radius:22px 22px 0 0;overflow-y:auto;overscroll-behavior:contain;scroll-padding-bottom:84px}
 @media(min-width:700px){dialog{margin:auto;border-radius:22px}}
 dialog::backdrop{background:rgb(8 14 10/.6)}
 dialog .in{padding:18px 20px calc(24px + env(safe-area-inset-bottom,0px));display:grid;gap:12px}
@@ -204,7 +206,7 @@ input.vh:focus-visible+label{outline:3px solid var(--red);outline-offset:3px}
   <div class="foot">
     <p>Diet tags are a guide, not medical advice. Brands differ, so check the label if you have an allergy.</p>
     <p>Your recipes, list and prices save on this device automatically. Nothing is sent anywhere. Back up now and then, and you can always get them back. A store button opens that store’s own website with the item’s name in the search.</p>
-    <p>Pot &amp; Penny is not affiliated with Walmart® or Target®. It’s a free volunteer project, built with help from AI. Preview <span id="ver"></span>.</p>
+    <p>Pot &amp; Penny is not affiliated with Walmart® or Target®. It’s a free volunteer project, built with help from AI. Version <span id="ver"></span>.</p>
     <div><button class="btn plain" id="openAbout" type="button">About this app</button></div>
   </div>
 </main>
@@ -214,7 +216,7 @@ input.vh:focus-visible+label{outline:3px solid var(--red);outline-offset:3px}
 <dialog id="dlg" aria-labelledby="dh"></dialog>
 <script>
 // ---- data ----
-const APP_VERSION = "0.5.0";
+const APP_VERSION = "1.0.0";
 const KEY = 'pot-and-penny-v1';
 // The private preview page sets this to true, because its frame blocks saving files.
 const PREVIEW = false;

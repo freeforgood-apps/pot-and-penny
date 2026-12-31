@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.0 (2026-12-30)
+- The first release. Pick from 12 cheap, easy recipes or add your own, get one shopping list with Walmart and Target links, and keep track of what things cost. No account, no ads, no tracking.
+- Accessibility: when you move around with a keyboard, the bottom bar no longer covers the button you're on, and neither do the buttons at the bottom of a dialog.
+- Tested: 27 logic tests, in 7 time zones; the self-test's 136 checks in headless Chrome at 3 sizes and in 7 time zones, and on WebKitGTK 2.52 (Safari's engine family, on Linux) at 2 sizes; both new checks caught a bug planted on purpose; updating from 0.5.0 with saved data, an old backup code, and opening with no connection; the toolkit's release check; accessibility checker clean on 9 screens and dialogs, at 4 sizes in light and dark; by keyboard, every stop on the 3 main screens and 4 dialogs stays in view at phone and desktop size; zoom, text spacing and border contrast; a full security check of the code, files and history. The Walmart link wasn't opened. Not tested on a real iPhone or with VoiceOver.
+
 ## 0.5.0 (2026-12-30, not released)
 - New self-test page: one button runs the whole app by itself and shows a Passed or Failed report you can copy or email. Open it from About. It uses its own practice storage, so your recipes, list, prices and backups aren't touched.
 - The self-test works with no internet too, once the app has been opened online.

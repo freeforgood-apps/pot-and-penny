@@ -36,18 +36,16 @@ A free web app (project type 1) for picking recipes and getting one shopping lis
 - **The self-test's last step compares everything else on the device before and after,** and fails if anything changed.
 - **`APP_VERSION` and `CACHE` use double quotes** because the toolkit's release check and the tag workflow look for them that way.
 - **The self-test has no install tags,** so nobody adds it to their Home Screen by mistake, and it has a link back, since a Home Screen app has no back button.
+- **The page's `scroll-padding-bottom` is a little taller than the bottom bar,** and a dialog's is taller than its button row, so neither hides the button a keyboard user is on. The self-test checks both; raise them if a bar gets taller.
 - **Look** (approved in the plan): cream, deep green, tomato red, Figtree font, light and dark. This is now the shared look for new freeforgood-apps apps.
 
 ## Where things stand
-Version 0.5.0, not released. Everything planned for the first release is built: recipes, list, store links, your own recipes, typed prices with totals, backups with restore, daily copies and reminders, install, offline, About, the self-test, `rebuild.py`, the tag workflow, `how-to-update.md` and the full README. It passes in headless Chrome and on WebKitGTK (Safari's engine family, on Linux). Not tested on a real iPhone; the share sheet and the Home Screen app there are the main unknowns. The private preview page still has 0.4.0.
+Version 1.0.0 is the first release: recipes, list, store links, your own recipes, typed prices with totals, backups with restore, daily copies and reminders, install, offline, About and the self-test. It passes in headless Chrome and on WebKitGTK (Safari's engine family, on Linux). The full security and accessibility checks are done; the one problem they found (the bottom bar covering the focused button) is fixed. Not tested on a real iPhone; the share sheet and the Home Screen app there are the main unknowns. The private preview page still has 0.4.0.
 
 ## Next up
-1. The first release:
-   - Change "Preview" to "Version" in the footer, and take the "Not live yet" line out of the README.
-   - The full release path in `how-to-update.md`, with the full security and accessibility checks.
-   - The repo goes public only after the owner says yes. Then turn on Pages and the security settings below.
-   - The owner runs the self-test on a real iPhone, on the live site.
-2. After that release: offer to add `rebuild.py`, `sw.js` and the self-test to the toolkit as templates.
+1. Going live (the owner said yes on 2026-12-30): make the repo public, turn on Pages from `main`, then the security settings below. This repo only allows actions pinned to a full commit, and GitHub's own Pages build might not be. If that build is blocked, that setting is the first place to look.
+2. The owner runs the self-test on a real iPhone, on the live site. Record it in `CHANGELOG.md`, here and in the README.
+3. Offer to add `rebuild.py`, `sw.js` and the self-test to the toolkit as templates.
 
 **Security settings to turn on the day the repo goes public** (GitHub's free plan doesn't offer them on a private repo, or they only matter once it's public):
 - A ruleset on `main` that blocks deleting it and force pushes

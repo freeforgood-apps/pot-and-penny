@@ -2,8 +2,6 @@
 
 A free recipe picker and grocery checklist that works on any phone or computer. Pick a few cheap, easy recipes, get one shopping list, and open any item at Walmart or Target. No account, no ads, no tracking.
 
-**Not live yet.** The two links below start working with the first release.
-
 **Open the app:** https://freeforgood-apps.github.io/pot-and-penny/
 
 **Run the self-test:** https://freeforgood-apps.github.io/pot-and-penny/selftest.html
@@ -37,10 +35,12 @@ Results are tied to the version and date they were run. When the app changes, th
 
 | Version | Date | Browser and device | Result |
 |---|---|---|---|
+| 1.0.0 | Dec 30, 2026 | Chrome (Blink engine) on Linux, headless: full check at phone size, small phone size in dark mode and desktop size | ✓ Passed, 136 automated checks at each size |
+| 1.0.0 | Dec 30, 2026 | WebKitGTK 2.52 on Linux (the same engine family as Safari, but not an iPhone), at phone and desktop size | ✓ Passed, 136 automated checks at each size |
 | 0.5.0 | Dec 30, 2026 | Chrome (Blink engine) on Linux, headless: full check at phone size, small phone size in dark mode and desktop size | ✓ Passed, 134 automated checks at each size |
 | 0.5.0 | Dec 30, 2026 | WebKitGTK 2.52 on Linux (the same engine family as Safari, but not an iPhone), at phone and desktop size | ✓ Passed, 134 automated checks at each size |
 
-Not tested on a real iPhone yet. That comes with the first release.
+Not tested on a real iPhone yet. The result goes here once the self-test has been run on one.
 
 **What the automated checks cover:** the first open, diet filters, picking recipes, the shopping list and its math (done a second way), your own recipes, prices and totals, store links, saving and damaged data, backup files and codes, old backups, automatic copies, backup reminders, 94 tricky dates, typed text staying text, whether every screen fits and is easy to tap, the privacy lock, and offline use.
 
@@ -60,7 +60,7 @@ Open **selftest.html** in any browser (the app's About screen links to it) and t
 
 ## Accessibility
 
-Buttons are at least 44 pixels tall, text can be zoomed, and light and dark both follow your device. Every button has a name for screen readers, it all works from a keyboard, and motion calms down when Reduce Motion is on. An automated checker finds no WCAG 2.2 AA problems on its screens, but nobody has tested it with VoiceOver on a real iPhone yet. If anything is hard to use, please let us know (see Feedback below).
+Buttons are at least 44 pixels tall, text can be zoomed, and light and dark both follow your device. Every button has a name for screen readers, it all works from a keyboard (the bottom bar never covers the button you’re on), and motion calms down when Reduce Motion is on. An automated checker finds no WCAG 2.2 AA problems on its screens, but nobody has tested it with VoiceOver on a real iPhone yet. If anything is hard to use, please let us know (see Feedback below).
 
 ## Not medical advice, not a store app
 
