@@ -3,16 +3,47 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 const src = readFileSync(new URL('./index.html', import.meta.url), 'utf8');
 const code = src.slice(src.indexOf('// ---- data ----'), src.indexOf('// ---- end logic ----'));
-const L = new Function(code + ';return {parseLine,needs,readPrice,packOf,packsNeeded,costOf,totals,compareText,ageText,localDay,isDay,formToRecipe,recipeToForm,KNOWN,PACKS,MIGRATE,OWN_TAGS,ITEMS,AISLES,RECIPES,FILTERS,PROTEIN,contains,protein,matches,amount,buildList,isDone,storeUrl,cleanName,readState,fresh,openSaved,makeBackup,toCode,backupText,readBackup,readMeta,readCopies,addCopy,addChange,reminder,snooze,backedUpText,nudgeWords,dayPlus,dayNumber,hasStuff,sumUp,parseBackup,ONE,isApplePhone,installKind,installCard};')();
+const L = new Function(code + ';return {parseLine,needs,readPrice,packOf,packsNeeded,costOf,totals,compareText,ageText,localDay,isDay,formToRecipe,recipeToForm,KNOWN,PACKS,MIGRATE,OWN_TAGS,ITEMS,AISLES,RECIPES,TYPES,ADDED,finds,typeOf,looseKey,FILTERS,PROTEIN,contains,protein,matches,amount,buildList,isDone,storeUrl,cleanName,readState,fresh,openSaved,makeBackup,toCode,backupText,readBackup,readMeta,readCopies,addCopy,addChange,reminder,snooze,backedUpText,nudgeWords,dayPlus,dayNumber,hasStuff,sumUp,parseBackup,ONE,isApplePhone,installKind,installCard};')();
 
 test('every recipe is complete', () => {
   assert.equal(new Set(L.RECIPES.map(r => r.id)).size, L.RECIPES.length);
   for (const r of L.RECIPES) {
-    assert.ok(r.steps.length >= 4 && r.art.length === 5 && r.serves > 0 && r.mins > 0, r.id);
+    assert.ok(r.steps.length >= 4 && r.art.length === 5 && r.serves === 4 && r.mins > 0, r.id);
     for (const [k, q] of Object.entries(r.need)) { assert.ok(L.ITEMS[k], r.id + ' ' + k); assert.ok(Number.isInteger(q) && q > 0); }
   }
   for (const k in L.ITEMS) { assert.ok(L.AISLES[L.ITEMS[k][1]], k); assert.ok(L.RECIPES.some(r => r.need[k]), 'unused ' + k); }
   for (const k in L.PROTEIN) assert.ok(L.ITEMS[k], k);
+});
+test('every recipe has a type, and every type has at least 7', () => {
+  const kinds = Object.keys(L.TYPES).filter(t => t !== 'own'), n = Object.fromEntries(kinds.map(t => [t, L.RECIPES.filter(r => r.type === t).length]));
+  assert.deepEqual(n, {breakfast:7, soup:7, pasta:7, rice:7, wraps:7, oven:7, island:8}); assert.equal(L.RECIPES.length, 50);
+  // The 12 recipes from 1.0 keep their ids, or saved lists would lose them.
+  for (const id of ['bean-tacos','chicken-fried-rice','turkey-chili','lentil-soup','sausage-tray','tuna-pasta','egg-burritos','chickpea-curry','peanut-noodles','chicken-broccoli','beef-cabbage','overnight-oats']) assert.ok(L.RECIPES.some(r => r.id === id), id);
+});
+test('meat, chicken, fish and shellfish steps say how hot or how it should look', () => {
+  const heat = {thighs:/165°F/, turkey:/165°F/, beef:/160°F/, pork:/145°F[^]*rest 3 minutes/, porkshoulder:/falls apart/, fish:/145°F/, shrimp:/no longer see-through/};
+  for (const r of L.RECIPES) for (const k in heat) if (r.need[k]) assert.match(r.steps.join(' '), heat[k], r.id);
+});
+test('searching finds recipes by name, type and ingredient', () => {
+  const ids = (text, list = L.RECIPES) => list.filter(r => L.finds(r, text)).map(r => r.id).sort();
+  assert.equal(ids('').length, 50); assert.equal(ids('  !! ').length, 50);
+  assert.deepEqual(ids('chick sou'), ['chicken-noodle-soup']); assert.deepEqual(ids('MUSUBI'), ['teriyaki-musubi']);
+  for (const [a, b] of [['berries', 'berry'], ['tacos', 'taco'], ['potatoes', 'potato'], ['eggs', 'egg']]) assert.deepEqual(ids(a), ids(b), a);
+  assert.deepEqual(ids('berries'), ['french-toast', 'overnight-oats']); assert.deepEqual(ids('tofu'), ['tofu-stir-fry']); assert.deepEqual(ids('breakfast').length, 7);
+  assert.deepEqual(ids('zzz'), []); assert.deepEqual(ids('__proto__ constructor'), []); assert.deepEqual(ids('.*('), ids(''));
+  const mine = [own('r-1', ['2 jalapeños', '1 onion'])]; assert.deepEqual(ids('jalapeno', mine), ['r-1']); assert.deepEqual(ids('JALAPEÑO', mine), ['r-1']); assert.deepEqual(ids('your', mine), ['r-1']); assert.deepEqual(ids('beef', mine), []);
+});
+test('prices and checkmarks on typed lines follow items added in 1.1.0', () => {
+  const p = c => ({w:{c, d:'2026-12-30'}}), named = (c, name, size) => ({...p(c), ...(size ? {size} : {}), name});
+  const old = {...L.fresh(), own:[own('r-1', ['2 tbsp butter', '3 cups flour', '1 lb black beans', '2 onions'])],
+    checked:{'x:butter|tbsp':96, 'x:flour|cup':144}, prices:{'x:butter|tbsp':named(450, 'Butter'), 'x:flour|cup':named(300, 'Flour', 480), 'x:black bean|lb':named(199, 'Black beans'), 'x:onion|':named(80, 'Onion')}};
+  const s = L.readState(old);
+  assert.deepEqual(s.prices, {'x:black bean|lb':named(199, 'Black beans'), 'x:onion|':named(80, 'Onion'), butter:p(450), flour:{...p(300), size:480}});
+  assert.deepEqual(s.checked, {butter:96, flour:144}); assert.deepEqual(L.readState(s), s);
+  const kept = L.readState({...old, prices:{...old.prices, butter:p(1)}}); assert.deepEqual(kept.prices.butter, p(1));
+  // An extra typed straight onto the list keeps its own line and price.
+  const extra = L.readState({...L.fresh(), own:[own('r-1', ['butter'])], custom:[{id:'c-1', name:'Butter'}], prices:{'x:butter|':named(450, 'Butter')}}); assert.deepEqual(Object.keys(extra.prices), ['x:butter|']);
+  for (const k of L.ADDED) assert.ok(L.ITEMS[k], k);
 });
 test('amounts read right', () => {
   const t = [[48,'','1'],[12,'cup','¼ cup'],[72,'cup','1 ½ cups'],[48,'bunch','1 bunch'],[96,'bunch','2 bunches'],[36,'lb','¾ lb'],[96,'15 oz can','2 cans (15 oz each)'],[48,'5 oz bag','1 bag (5 oz)'],[144,'clove','3 cloves'],[16,'cup','⅓ cup'],[80,'cup','1 ⅔ cups'],[47,'tsp','1 tsp'],[96,'box','2 boxes'],[1,'cup','⅛ cup']];
@@ -34,14 +65,15 @@ test('a checked item comes back when more is needed', () => {
 });
 test('diet tags against a hand-made list', () => {
   const ids = f => L.RECIPES.filter(r => L.matches(r, [f])).map(r => r.id).sort();
-  assert.deepEqual(ids('veg'), ['bean-tacos','chickpea-curry','egg-burritos','lentil-soup','overnight-oats','peanut-noodles']);
-  assert.deepEqual(ids('dairy'), ['beef-cabbage','chicken-broccoli','chicken-fried-rice','chickpea-curry','lentil-soup','peanut-noodles','sausage-tray','turkey-chili']);
-  assert.deepEqual(ids('gluten'), ['bean-tacos','chicken-broccoli','chickpea-curry','lentil-soup','sausage-tray','turkey-chili']);
+  assert.deepEqual(ids('veg'), ['apple-oatmeal','banana-pancakes','bean-tacos','black-bean-soup','broccoli-bean-pasta','broccoli-egg-cups','chickpea-curry','chickpea-pitas','corn-quesadillas','egg-burritos','egg-cabbage-noodles','enchilada-bake','french-toast','lentil-soup','lentils-rice','overnight-oats','pea-mac-cheese','peanut-noodles','pita-pizzas','potato-corn-chowder','spinach-scramble','sweet-potato-hash','tofu-stir-fry']);
+  assert.deepEqual(ids('dairy'), ['beef-cabbage','beef-potato-soup','chicken-broccoli','chicken-fried-rice','chicken-long-rice','chicken-noodle-soup','chickpea-curry','egg-cabbage-noodles','huli-chicken','kalua-pork','lentil-soup','mini-meatloaves','oven-katsu','peanut-noodles','pork-apples','sausage-beans-rice','sausage-tray','shoyu-chicken','sweet-potato-hash','teriyaki-musubi','tofu-stir-fry','turkey-chili','white-bean-sausage-soup']);
+  assert.deepEqual(ids('gluten'), ['bean-tacos','beef-potato-soup','black-bean-soup','broccoli-egg-cups','burrito-bowls','chicken-broccoli','chickpea-curry','enchilada-bake','fish-tacos','kalua-pork','lemon-fish-tray','lentil-soup','lentils-rice','pork-apples','sausage-beans-rice','sausage-tray','sweet-potato-hash','turkey-chili','turkey-tacos','white-bean-sausage-soup']);
   assert.deepEqual(L.RECIPES.filter(r => !L.matches(r, ['nuts'])).map(r => r.id).sort(), ['overnight-oats','peanut-noodles']);
   console.log(L.RECIPES.map(r => r.id + ' ' + L.protein(r).toFixed(1) + 'g').join('\n'));
 });
 test('every ingredient is used in its steps, roughly', () => {
-  const words = {thighs:'chicken',peascarrots:'vegetable',peas:'peas',blackbeans:'beans',kidney:'beans',cheddar:'cheese',corntort:'tortilla',flourtort:'tortilla',pasta:'spaghetti',coconut:'coconut',greenonion:'green onion',potato:'potato',eggs:'egg',pepper:'pepper',garlicp:'garlic powder',chili:'chili powder',curry:'curry powder',sugar:'brown sugar',pb:'peanut butter',soy:'soy sauce',tomatoes:'tomato',berries:'berries',carrot:'carrot',cabbage:'cabbage'};
+  const words = {thighs:'chicken',peascarrots:'vegetable',peas:'peas',blackbeans:'beans',kidney:'beans',cheddar:'cheese',corntort:'tortilla',flourtort:'tortilla',pasta:'spaghetti',coconut:'coconut',greenonion:'green onion',potato:'potato',eggs:'egg',pepper:'pepper',garlicp:'garlic powder',chili:'chili powder',curry:'curry powder',sugar:'brown sugar',pb:'peanut butter',soy:'soy sauce',tomatoes:'tomato',berries:'berries',carrot:'carrot',cabbage:'cabbage',
+    sweetpotato:'sweet potato',apple:'apple',porkshoulder:'pork',lunchmeat:'luncheon meat',greenbeans:'green bean',stirfry:'frozen vegetable',whitebeans:'beans',sauce:'pasta sauce',mozzarella:'cheese',bakingpowder:'baking powder',liquidsmoke:'liquid smoke',stickyrice:'rice',beanthread:'bean thread noodle',nori:'seaweed'};
   for (const r of L.RECIPES) { const s = r.steps.join(' ').toLowerCase(); for (const k in r.need) assert.ok(s.includes(words[k] || k), r.id + ' never uses ' + k); }
 });
 test('store links hold odd names safely', () => {
@@ -67,7 +99,7 @@ test('typed ingredients join the right list item', () => {
   const t = {'2 cans black beans':['blackbeans',96],'1 large yellow onion, diced':['onion',48],'3 cloves garlic':['garlic',144],'1 tbsp chili powder':['chili',48],'3 tsp chili powder':['chili',48],'4 tbsp salsa':['salsa',12],'8 oz ground beef':['beef',24],
     '2 tomatoes':['x:tomato|',96],'tomatoes':['x:tomato|',0],'2 cups cherry tomatoes':['x:cherry tomato|cup',96],'1 lb chicken thighs':['thighs',48],'1 cup shredded cheddar cheese':['cheddar',48],'1 lb black beans':['x:black bean|lb',48],'salt':['salt',0],'6 corn tortillas':['corntort',288],'dry black beans':['x:dry black bean|',0]};
   for (const line in t) assert.deepEqual(k(line), t[line], line);
-  for (const id in L.ITEMS) assert.equal(L.KNOWN.get(L.ITEMS[id][0].toLowerCase().split(' ').map(w => w.length < 4 || /(ss|us)$/.test(w) ? w : w.replace(/ies$/, 'y').replace(/oes$/, 'o').replace(/s$/, '')).join(' ')), id);
+  for (const id in L.ITEMS) assert.equal(L.KNOWN.get(L.ITEMS[id][0].toLowerCase().replace(/-/g, ' ').split(' ').map(w => w.length < 4 || /(ss|us)$/.test(w) ? w : w.replace(/ies$/, 'y').replace(/oes$/, 'o').replace(/s$/, '')).join(' ')), id);
 });
 const own = (id, items, more = {}) => ({id, own:true, name:id, serves:4, mins:20, items, steps:[], tags:[], ...more});
 test('own recipes add into the same list', () => {
@@ -101,7 +133,7 @@ test('totals match a sum done a second way, for every recipe', () => {
     for (const x of rows) if (rnd(3)) prices[x.pk] = {...(rnd(4) ? {w:{c:1 + rnd(900), d:'2026-12-30'}} : {}), ...(rnd(4) ? {t:{c:1 + rnd(900), d:'2026-12-30'}} : {})};
     const t = L.totals(rows, prices); let w = 0, priced = 0, count = 0;
     for (const x of rows.filter(x => x.aisle !== 7)) { count++; const c = prices[x.pk]?.w?.c; if (!c) continue; priced++;
-      if (x.pk === 'thighs') { w += Math.round(c * x.q / 48); continue; }
+      if (['thighs', 'pork', 'porkshoulder', 'sweetpotato'].includes(x.pk)) { w += Math.round(c * x.q / 48); continue; }
       const covers = (L.PACKS[x.pk]?.[1] ?? 1); let have = 0; while (have * 48 < x.q - 1e-6) { have += covers; w += c; } }
     assert.deepEqual([t.w.cents, t.w.priced, t.count], [w, priced, count], r.id + n);
   }

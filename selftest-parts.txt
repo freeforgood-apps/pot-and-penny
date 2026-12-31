@@ -62,8 +62,12 @@ const closeDialog = () => { if ($('dlg').open) $('dlg').close(); };
 const practice = () => Object.keys(localStorage).filter(k => k.startsWith(KEY));
 const others = () => JSON.stringify(Object.keys(localStorage).filter(k => !k.startsWith(KEY)).sort().map(k => [k, localStorage.getItem(k)]));
 // What closing and opening the app does.
-function reopen() { closeDialog(); state = fresh(); copyDay = ''; load(); keepCopy(); showHold(); $('addInput').value = state.draft; render(); showNudge(); }
+function reopen() { closeDialog(); state = fresh(); copyDay = ''; opened.clear(); shut.clear(); showFilters = false; $('find').value = ''; load(); keepCopy(); showHold(); $('addInput').value = state.draft; render(); showNudge(); }
 function wipe() { for (const k of practice()) localStorage.removeItem(k); reopen(); go('recipes'); }
+// Opens a recipe's drop-down first if it's closed, the way a person would.
+function find(id) { const box = $('ty-' + typeOf(everyRecipe().find(r => r.id === id))); if (box.getAttribute('aria-expanded') === 'false') tap(box); }
+const pick = id => { find(id); tap('p-' + id); }, see = id => { find(id); tap('s-' + id); };
+const cards = () => document.querySelectorAll('#grid li').length;
 const all = () => JSON.stringify(copyState());
 const onList = () => Object.fromEntries([...document.querySelectorAll('#aisles .items li')].map(li => [li.querySelector('.nm').textContent, li.querySelector('.q').textContent]));
 function fillUp() {
@@ -82,7 +86,8 @@ const STEPS = [
 ['Opening the app for the first time', () => {
   wipe();
   same('starts empty', all(), JSON.stringify(fresh()));
-  same('every built-in recipe shows', document.querySelectorAll('#grid li').length, 12);
+  same('every type shows, all closed', [...document.querySelectorAll('#grid h3 button')].map(b => b.id.slice(3) + ' ' + b.getAttribute('aria-expanded')), ['breakfast', 'soup', 'pasta', 'rice', 'wraps', 'oven', 'island'].map(t => t + ' false'));
+  same('and no recipes until one is opened', cards(), 0); ok('it says how many there are', say('count') === '50 recipes', say('count'));
   ok('no reminder or install card yet', $('nudge').hidden && $('inst').hidden);
   ok('no warning about saving', $('saveWarn').hidden);
   tap('t-list'); ok('an empty list says so', say('list').includes('Nothing here yet'));
@@ -90,17 +95,34 @@ const STEPS = [
 }],
 ['Filters', () => {
   wipe();
+  ok('the filters start tucked away', $('chips').hidden); tap('flt'); ok('one tap shows them', !$('chips').hidden);
   // Counted by hand from the recipes, not from the app's own tags.
-  for (const [f, n] of Object.entries({veg:6, dairy:8, gluten:6, nuts:10})) {
-    tap('f-' + f); same(f + ' filter', document.querySelectorAll('#grid li').length, n);
-    tap('f-' + f); same(f + ' filter off again', document.querySelectorAll('#grid li').length, 12);
+  for (const [f, n] of Object.entries({veg:23, dairy:23, gluten:20, nuts:48})) {
+    tap('f-' + f); same(f + ' filter', say('count'), n + ' recipes found');
+    tap('f-' + f); same(f + ' filter off again', say('count'), '50 recipes');
   }
+  tap('f-veg'); tap('flt'); ok('a filter that’s on still says so when they’re tucked away', $('chips').hidden && say('flt') === 'Filters: Vegetarian', say('flt'));
+}],
+['Drop-downs and search', () => {
+  wipe();
+  let shownNow = 0;
+  for (const [t, n] of Object.entries({breakfast:7, soup:7, pasta:7, rice:7, wraps:7, oven:7, island:8})) {
+    tap('ty-' + t); same(t + ' opens', [$('ty-' + t).getAttribute('aria-expanded'), document.querySelectorAll('#in-' + t + ' li').length], ['true', n]);
+    ok(t + ': the button is still the one in use', document.activeElement !== document.body || !document.hasFocus()); shownNow += n; same(t + ': the others stay as they were', cards(), shownNow);
+  }
+  tap('ty-soup'); same('a second tap closes it', [$('ty-soup').getAttribute('aria-expanded'), cards()], ['false', 43]);
+  wipe(); pick('loco-moco'); ok('it says what’s on your list', say('ty-island').includes('8 recipes · 1 on your list'), say('ty-island'));
+  tap('ty-island'); ok('even when closed', say('ty-island').includes('1 on your list'));
+  type('find', 'tofu'); same('a search opens what it finds', [say('count'), cards(), !!$('s-tofu-stir-fry')], ['1 recipe found', 1, true]);
+  tap('ty-rice'); same('you can close it', cards(), 0); type('find', 'chicken'); ok('a new search opens them again', cards() > 5);
+  type('find', 'zzzz'); ok('nothing found says so', say('count').startsWith('Nothing fits') && !document.querySelector('#grid h3'));
+  type('find', ''); same('clearing the search puts it back', [say('count'), cards()], ['50 recipes', 0]);
 }],
 ['Recipes and the shopping list', () => {
   wipe();
-  tap('p-bean-tacos'); tap('t-list');
+  pick('bean-tacos'); tap('t-list');
   same('black bean tacos, worked out by hand', onList(), {'Yellow onion':'1', 'Lime':'1', 'Green cabbage':'¼ head', 'Shredded cheddar':'1 cup', 'Black beans':'2 cans (15 oz each)', 'Salsa':'½ cup', 'Small corn tortillas':'8', 'Cooking oil':'1 tbsp', 'Chili powder':'½ tbsp', 'Ground cumin':'1 tsp'});
-  tap('t-recipes'); tap('p-turkey-chili'); tap('t-list');
+  tap('t-recipes'); pick('turkey-chili'); tap('t-list');
   const two = onList();
   same('two recipes join into one line each', [two['Yellow onion'], two['Chili powder'], two['Ground cumin'], two['Cooking oil'], two['Kidney beans']], ['2', '2 ½ tbsp', '2 tsp', '2 tbsp', '2 cans (15 oz each)']);
   tap('k-onion'); ok('an item checks off', $('k-onion').checked && say('prog').startsWith('1 of '));
@@ -128,20 +150,20 @@ const STEPS = [
 ['Your own recipes', () => {
   wipe();
   tap('addOwn'); tap('saveOwn'); ok('it asks for a name', say('re-name').includes('name'));
-  type('rf-name', 'Test stew'); type('rf-items', '2 onions\n1 can black beans\n3 cups flour');
-  reopen(); tap('addOwn'); same('a half-typed recipe is kept', [$('rf-name').value, $('rf-items').value], ['Test stew', '2 onions\n1 can black beans\n3 cups flour']);
+  type('rf-name', 'Test stew'); type('rf-items', '2 onions\n1 can black beans\n3 cups quinoa');
+  reopen(); tap('addOwn'); same('a half-typed recipe is kept', [$('rf-name').value, $('rf-items').value], ['Test stew', '2 onions\n1 can black beans\n3 cups quinoa']);
   tap('saveOwn'); ok('it saves', state.own.length === 1 && !$('dlg').open);
   const id = state.own[0].id;
-  tap('p-' + id); tap('p-bean-tacos'); tap('t-list');
-  const got = onList(); same('it joins the same list', [got['Yellow onion'], got['Black beans'], got.Flour], ['3', '3 cans (15 oz each)', '3 cups']);
-  tap('t-recipes'); tap('s-' + id); tap('editOwn'); type('rf-name', 'Better stew'); tap('saveOwn');
+  tap('p-' + id); pick('bean-tacos'); tap('t-list');
+  const got = onList(); same('it joins the same list', [got['Yellow onion'], got['Black beans'], got.Quinoa], ['3', '3 cans (15 oz each)', '3 cups']);
+  tap('t-recipes'); ok('it’s open under Your recipes', !!document.querySelector('#in-own #s-' + id)); tap('s-' + id); tap('editOwn'); type('rf-name', 'Better stew'); tap('saveOwn');
   same('editing keeps it the same recipe', [state.own[0].name, state.own[0].id === id, state.own.length], ['Better stew', true, 1]);
   tap('s-' + id); tap('delOwn'); ok('deleting needs a second tap', state.own.length === 1);
   tap('delOwn'); ok('then it’s gone', !state.own.length && !state.picks[id]);
   tap(document.querySelector('#toast button')); ok('Undo brings it back', state.own.length === 1 && state.picks[id] === 1);
 }],
 ['Prices and totals', () => {
-  wipe(); tap('p-bean-tacos'); tap('t-prices');
+  wipe(); pick('bean-tacos'); tap('t-prices');
   type(labelled('Walmart price for Black beans'), '0.99');
   ok('2 cans at $0.99 is $1.98', say('ptotals').includes('$1.98'), say('ptotals'));
   type(labelled('Walmart price for Shredded cheddar'), '$2.5'); type(labelled('Target price for Black beans'), '1.09');
@@ -157,7 +179,7 @@ const STEPS = [
   same('prices stay exact to the cent', bad, 0);
 }],
 ['Store links', () => {
-  wipe(); tap('p-bean-tacos'); tap('t-list');
+  wipe(); pick('bean-tacos'); tap('t-list');
   const links = [...document.querySelectorAll('#aisles .shops a')], at = links.map(a => new URL(a.href));
   same('two for every item', links.length, 20);
   ok('they only go to the two stores', at.every((u, i) => u.protocol === 'https:' && u.host === (i % 2 ? 'www.target.com' : 'www.walmart.com')));
@@ -221,11 +243,11 @@ const STEPS = [
   wipe(); state.picks = {'bean-tacos':1}; save();
   const today = localDay(), old = n => ({d:dayPlus(today, -n), data:JSON.parse(JSON.stringify({...fresh(), picks:{'lentil-soup':n}}))});
   localStorage.setItem(COPIES, JSON.stringify([old(1), old(2), old(5)])); copyDay = '';
-  tap('p-turkey-chili');
+  pick('turkey-chili');
   const kept = readCopies(localStorage.getItem(COPIES));
   same('one copy a day, and only 3', kept.map(c => c.d), [today, dayPlus(today, -1), dayPlus(today, -2)]);
   same('today’s copy is from before the change', kept[0].data.picks, {'bean-tacos':1});
-  tap('p-tuna-pasta'); same('and stays that way', readCopies(localStorage.getItem(COPIES))[0].data.picks, {'bean-tacos':1});
+  pick('tuna-pasta'); same('and stays that way', readCopies(localStorage.getItem(COPIES))[0].data.picks, {'bean-tacos':1});
   tap('openBk'); tap('bk-day-0'); same('going back needs a second tap', Object.keys(state.picks).length, 3);
   tap('bk-day-0'); same('then you’re back to how today started', state.picks, {'bean-tacos':1});
   tap('openBk'); tap('bk-day-2'); tap('bk-day-2'); same('an older day works too', state.picks, {'lentil-soup':2});
@@ -234,7 +256,7 @@ const STEPS = [
   wipe(); const today = localDay(), ago = n => new Date(new Date().setHours(12, 0, 0, 0) - n * 864e5).toISOString();
   const kind = (m, day = today) => reminder({at:'', n:0, first:'', later:'', ...m}, day);
   same('timing', [kind({n:4, first:today}), kind({n:5, first:today}), kind({at:ago(8), n:9}), kind({at:ago(8), n:10}), kind({at:ago(1), n:30}), kind({at:ago(32), n:1}), kind({at:ago(60), n:0})], ['', 'first', '', 'due', 'due', 'overdue', '']);
-  tap('p-bean-tacos'); setMeta({at:'', n:5, first:today, later:''}); tap('t-list');
+  pick('bean-tacos'); setMeta({at:'', n:5, first:today, later:''}); tap('t-list');
   ok('the reminder shows', !$('nudge').hidden); tap('nudgeLater');
   ok('Later puts it away for 3 days', $('nudge').hidden && meta.later === dayPlus(today, 3) && !kind({...meta, at:''}, dayPlus(today, 2)));
 }],
@@ -266,7 +288,7 @@ const STEPS = [
   type('addInput', nasty); tap('t-list'); tap(document.querySelector('#addForm button'));
   ok('in the list', nasty in onList());
   replaceAll(readBackup(JSON.stringify({app:'pot-and-penny', v:2, picks:{'r-x':1}, own:[{id:'r-x', name:nasty, serves:2, items:[nasty], steps:[nasty]}]})).state, meta, 'ok');
-  tap('t-recipes'); tap('s-r-x'); same('in a recipe from a backup', say('dh'), nasty);
+  tap('t-recipes'); see('r-x'); same('in a recipe from a backup', say('dh'), nasty);
   ok('it never turns into code', !document.querySelector('#main img, #dlg img') && !('stRan' in window));
 }],
 ['Fits this screen', () => {
@@ -286,9 +308,9 @@ const STEPS = [
   const clear = (scroller, bar) => parseFloat(getComputedStyle(scroller).scrollPaddingBottom) >= bar.getBoundingClientRect().height;
   ok('the bottom bar can’t cover the button in use', clear(document.documentElement, document.querySelector('nav')));
   tap(labelled('Size of the pack you buy')); look('Pack size'); closeDialog();
-  tap('t-recipes');
-  tap('s-bean-tacos'); look('A recipe'); closeDialog();
-  tap('s-r-test'); look('Your recipe'); tap('editOwn'); look('The recipe form'); closeDialog();
+  tap('t-recipes'); tap('flt'); for (const t of ['own', 'wraps', 'island']) if ($('ty-' + t).getAttribute('aria-expanded') === 'false') tap('ty-' + t); look('Open drop-downs');
+  see('bean-tacos'); look('A recipe'); closeDialog();
+  see('r-test'); look('Your recipe'); tap('editOwn'); look('The recipe form'); closeDialog();
   tap('openBk'); look('Backups'); ok('the Close button can’t cover the button in use', clear($('dlg'), document.querySelector('#dlg .row'))); closeDialog();
   tap('openAbout'); look('About'); ok('About shows this version', say('ab-ver') === 'Version ' + APP_VERSION); closeDialog();
 }],

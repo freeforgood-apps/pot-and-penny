@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-g1mvxYzlmtef4ZQ+UMDb91PHXBvI+plJZMSz5J/r/wM=' 'sha256-Fizd2RZxkw4Zg0sX5tuomhukD65pyhDZBHZJya3GIgw='; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src data:; connect-src 'none'; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'; frame-src 'none'; media-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-XITRYhoatdGen7Lx+k3UdVgQMr4H5XFPMKx4Sevwpkw=' 'sha256-FXvIlvFpOUcrs0bIEcCGQrAbe8IcP1vSVhKDFqiQKtA='; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src data:; connect-src 'none'; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'; frame-src 'none'; media-src 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <title>Pot &amp; Penny self-test</title>
@@ -37,14 +37,29 @@ main:focus{outline:0}
 .chips button{border:1.5px solid var(--line);border-radius:999px;background:var(--card);padding:6px 15px;font-weight:600;font-size:1rem}
 .chips button[aria-pressed=true]{background:var(--green);border-color:var(--green);color:var(--on)}
 .count{color:var(--soft);margin:8px 0 14px}
-.grid{list-style:none;padding:0;display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr))}
-.grid li{background:var(--card);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 1px 0 var(--hair),0 6px 18px rgb(40 30 0/.07)}
+.find{margin-bottom:10px;max-width:620px}
+.find input{width:100%;min-height:48px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);padding:8px 12px;font-size:17px}
+.tools{display:flex;gap:8px;margin-bottom:10px;max-width:620px}
+.tools .btn{flex:1;padding-inline:12px}
+.drop svg{width:22px;height:22px;flex:none;transition:transform .15s}
+.drop[aria-expanded=true] svg{transform:rotate(180deg)}
+.tools .drop{display:flex;align-items:center;justify-content:center;gap:6px;line-height:1.25}
+.type{margin-bottom:10px}
+.type h3{font-size:1.15rem}
+.type .drop{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;min-height:62px;padding:8px 16px;border:1.5px solid var(--hair);border-radius:14px;background:var(--card);line-height:1.25}
+.type .drop[aria-expanded=true]{border-color:var(--ok)}
+.type .drop b{display:block;font-weight:800}
+.type .drop .meta{font-weight:500}
+.grid{list-style:none;padding:10px 0 8px;display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr))}
+.grid li{background:var(--card);border-radius:16px;overflow:hidden;display:flex;box-shadow:0 1px 0 var(--hair),0 4px 12px rgb(40 30 0/.07)}
+.grid .art{width:84px;height:auto;flex:none}
 .art{display:block;width:100%;height:148px}
-.body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:6px;flex:1}
-.body h3{font-size:1.28rem;line-height:1.15;font-weight:800;letter-spacing:-.01em}
+.body{padding:12px 12px 12px 14px;display:flex;flex-direction:column;gap:3px;flex:1}
+.body h4{margin:0;font-size:1.13rem;line-height:1.2;font-weight:800;letter-spacing:-.01em}
 .meta{color:var(--soft);font-size:.97rem}
 .acts{display:flex;gap:8px;margin-top:auto;padding-top:8px}
 .acts .btn{flex:1;padding-inline:10px}
+.grid .acts .btn{padding-inline:6px;font-size:1rem}
 section>h2{font-size:1.7rem;font-weight:800;line-height:1.1;letter-spacing:-.015em}
 .bar{height:12px;border-radius:9px;background:var(--hair);overflow:hidden;margin:10px 0 18px}
 .bar i{display:block;height:100%;background:var(--ok);transition:width .2s}
@@ -88,8 +103,6 @@ nav em{font-style:normal;background:var(--green);color:var(--on);border-radius:9
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(80px + env(safe-area-inset-bottom,0px));z-index:3;width:max-content;max-width:calc(100% - 32px)}
 #toast div{background:#142119;color:#fff;border:1px solid #4d6353;border-radius:14px;padding:6px 8px 6px 18px;display:flex;align-items:center;gap:10px;min-height:52px;box-shadow:0 8px 24px rgb(0 0 0/.3)}
 #toast button{border:0;background:none;color:#ffc2b3;font-weight:800;padding:0 12px;text-decoration:underline}
-.top2{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:8px 0 14px}
-.top2 .count{margin:0}
 .tot{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin:0 0 8px}
 .tot div{background:var(--card);border-radius:14px;padding:10px 14px;box-shadow:inset 0 0 0 1.5px var(--hair)}
 .tot b{display:block;font-size:1.55rem;font-weight:800;line-height:1.15;font-variant-numeric:tabular-nums}
@@ -202,9 +215,11 @@ body:not(.st-on)>header,body:not(.st-on)>#main,body:not(.st-on)>nav,body:not(.st
   </section>
   <section id="v-recipes" aria-labelledby="hr">
     <h2 id="hr" class="vh">Recipes</h2>
+    <div class="find"><label class="top" for="find">Find a recipe</label><input id="find" type="search" maxlength="60" autocomplete="off" enterkeyhint="search" placeholder="Like chicken or soup"></div>
+    <div class="tools"><button class="btn plain drop" id="flt" type="button" aria-controls="chips"></button><button class="btn plain" id="addOwn" type="button">Add your own</button></div>
     <div class="chips" id="chips" role="group" aria-label="Show only recipes that are"></div>
-    <div class="top2"><p class="count" id="count" role="status"></p><button class="btn plain" id="addOwn" type="button">Add your own</button></div>
-    <ul class="grid" id="grid"></ul>
+    <p class="count" id="count" role="status"></p>
+    <div id="grid"></div>
   </section>
   <section id="v-prices" aria-labelledby="hp" hidden>
     <h2 id="hp">Prices</h2>
@@ -235,7 +250,7 @@ body:not(.st-on)>header,body:not(.st-on)>#main,body:not(.st-on)>nav,body:not(.st
 <dialog id="dlg" aria-labelledby="dh"></dialog>
 <script>
 // ---- data ----
-const APP_VERSION = "1.0.1";
+const APP_VERSION = "1.1.0";
 const KEY = 'pot-and-penny-selftest-v1';
 // The private preview page sets this to true, because its frame blocks saving files.
 const PREVIEW = false;
@@ -248,77 +263,208 @@ const ITEMS = {
   lemon:['Lemon',0,'','','fresh lemon'], greenonion:['Green onions',0,'bunch','','green onions'], carrot:['Carrots',0,'','','fresh carrots'],
   celery:['Celery',0,'stalk','','celery'], cabbage:['Green cabbage',0,'head','','green cabbage'], pepper:['Bell pepper',0,'','','bell pepper'],
   potato:['Potatoes',0,'lb','','russet potatoes'], broccoli:['Broccoli',0,'head','','fresh broccoli'], banana:['Bananas',0,'','','bananas'],
-  spinach:['Baby spinach',0,'5 oz bag','','baby spinach'],
+  spinach:['Baby spinach',0,'5 oz bag','','baby spinach'], sweetpotato:['Sweet potatoes',0,'lb','','sweet potatoes'], zucchini:['Zucchini',0,'','','zucchini'],
+  lettuce:['Romaine lettuce',0,'head','','romaine lettuce'], cucumber:['Cucumber',0,'','','cucumber'], apple:['Apples',0,'','','apples'], tofu:['Firm tofu',0,'14 oz pack','soy','firm tofu'],
   thighs:['Boneless chicken thighs',1,'lb','meat','boneless skinless chicken thighs'], turkey:['Ground turkey',1,'lb','meat','ground turkey'],
-  beef:['Ground beef',1,'lb','meat','ground beef'], sausage:['Smoked sausage',1,'14 oz pack','meat','smoked sausage'],
+  beef:['Ground beef',1,'lb','meat','ground beef'], sausage:['Smoked sausage',1,'14 oz pack','meat','smoked sausage'], pork:['Boneless pork chops',1,'lb','meat','boneless pork chops'], porkshoulder:['Pork shoulder',1,'lb','meat','boneless pork shoulder roast'],
   eggs:['Eggs',2,'','egg','eggs'], cheddar:['Shredded cheddar',2,'cup','milk','shredded cheddar cheese'], parmesan:['Grated parmesan',2,'cup','milk','grated parmesan cheese'],
-  milk:['Milk',2,'cup','milk','milk'], yogurt:['Plain yogurt',2,'cup','milk','plain yogurt'],
+  milk:['Milk',2,'cup','milk','milk'], yogurt:['Plain yogurt',2,'cup','milk','plain yogurt'], mozzarella:['Shredded mozzarella',2,'cup','milk','shredded mozzarella cheese'], butter:['Butter',2,'tbsp','milk','butter'],
   peas:['Frozen peas',3,'cup','','frozen peas'], peascarrots:['Frozen peas and carrots',3,'cup','','frozen peas and carrots'], berries:['Frozen berries',3,'cup','','frozen mixed berries'],
+  corn:['Frozen corn',3,'cup','','frozen corn'], greenbeans:['Frozen green beans',3,'cup','','frozen green beans'], stirfry:['Frozen stir-fry vegetables',3,'cup','','frozen stir fry vegetables'], fish:['Frozen white fish fillets',3,'lb','fish','frozen tilapia fillets'], shrimp:['Frozen raw peeled shrimp',3,'lb','shellfish','frozen raw peeled shrimp'],
   blackbeans:['Black beans',4,'15 oz can','','canned black beans'], kidney:['Kidney beans',4,'15 oz can','','canned kidney beans'], chickpeas:['Chickpeas',4,'15 oz can','','canned chickpeas'],
   tomatoes:['Diced tomatoes',4,'14.5 oz can','','canned diced tomatoes'], coconut:['Coconut milk',4,'13.5 oz can','coconut','canned coconut milk'], tuna:['Tuna',4,'5 oz can','fish','canned tuna'],
   salsa:['Salsa',4,'cup','','salsa'], broth:['Vegetable broth',4,'cup','','vegetable broth'], pb:['Peanut butter',4,'cup','peanut','peanut butter'],
+  whitebeans:['White beans',4,'15 oz can','','canned great northern beans'], sauce:['Pasta sauce',4,'24 oz jar','','marinara pasta sauce'], pineapple:['Pineapple chunks in juice',4,'20 oz can','','canned pineapple chunks in juice'], lunchmeat:['Canned luncheon meat',4,'12 oz can','meat','canned luncheon meat'],
   rice:['White rice',5,'cup','','long grain white rice'], pasta:['Spaghetti',5,'lb','wheat','spaghetti'], lentils:['Brown lentils',5,'cup','','dry brown lentils'],
   oats:['Rolled oats',5,'cup','oats','rolled oats'], corntort:['Small corn tortillas',5,'','','corn tortillas'], flourtort:['Large flour tortillas',5,'','wheat','burrito flour tortillas'],
+  macaroni:['Elbow macaroni',5,'lb','wheat','elbow macaroni'], bread:['Sandwich bread',5,'slice','wheat','sandwich bread'], pita:['Pita bread',5,'','wheat','pita bread'], flour:['All-purpose flour',5,'cup','wheat','all purpose flour'],
+  panko:['Panko bread crumbs',5,'cup','wheat','panko bread crumbs'], stickyrice:['Medium-grain white rice',5,'cup','','calrose rice'], beanthread:['Bean thread noodles',5,'oz','','bean thread noodles'], nori:['Roasted seaweed sheets',5,'sheet','','sushi nori sheets'],
   oil:['Cooking oil',7,'tbsp','','vegetable oil'], soy:['Soy sauce',7,'tbsp','soy wheat','soy sauce'], sugar:['Brown sugar',7,'tbsp','','brown sugar'],
   chili:['Chili powder',7,'tbsp','','chili powder'], cumin:['Ground cumin',7,'tsp','','ground cumin'], paprika:['Paprika',7,'tsp','','paprika'],
   garlicp:['Garlic powder',7,'tsp','','garlic powder'], curry:['Curry powder',7,'tbsp','','curry powder'], salt:['Salt',7,'tsp','','salt'],
+  oregano:['Dried oregano',7,'tsp','','dried oregano'], cinnamon:['Ground cinnamon',7,'tsp','','ground cinnamon'], bakingpowder:['Baking powder',7,'tsp','','baking powder'], ginger:['Ground ginger',7,'tsp','','ground ginger'],
+  ketchup:['Ketchup',7,'tbsp','','ketchup'], liquidsmoke:['Liquid smoke',7,'tbsp','','liquid smoke'],
 };
 // Rough grams of protein in one unit, used only for the "High protein" tag.
-const PROTEIN = {thighs:80, turkey:84, beef:78, sausage:48, eggs:6, cheddar:27, parmesan:28, milk:8, yogurt:10, blackbeans:21, kidney:21, chickpeas:20, tuna:20, pb:57, rice:13, pasta:58, lentils:46, oats:11, flourtort:7, corntort:1, peas:7, peascarrots:4};
+const PROTEIN = {thighs:80, turkey:84, beef:78, sausage:48, eggs:6, cheddar:27, parmesan:28, milk:8, yogurt:10, blackbeans:21, kidney:21, chickpeas:20, tuna:20, pb:57, rice:13, pasta:58, lentils:46, oats:11, flourtort:7, corntort:1, peas:7, peascarrots:4, tofu:37, pork:90, mozzarella:28, corn:5, greenbeans:2, stirfry:2, fish:88, whitebeans:21, macaroni:58, bread:3, pita:6, flour:13, shrimp:85, porkshoulder:78, lunchmeat:42, stickyrice:13, panko:10};
+// The recipe types, in the order they show. "own" only shows once someone has typed a recipe.
+const TYPES = {own:'Your recipes', breakfast:'Breakfast', soup:'Soups and stews', pasta:'Pasta and noodles', rice:'Rice and bowls', wraps:'Tacos and wraps', oven:'Oven and tray meals', island:'Island plates'};
+// The recipe database. To add one: a new id (never change or reuse an old one, saved lists point to it), a type from TYPES,
+// colors for its bowl (background, base, then 3 for the food), and what it needs in quarters.
 const RECIPES = [
-  {id:'bean-tacos', name:'Black bean tacos', serves:4, mins:20, art:['#e9a23b','#3b2430','#d8442b','#f6d667','#6fa644'],
+  {id:'bean-tacos', type:'wraps', name:'Black bean tacos', serves:4, mins:20, art:['#e9a23b','#3b2430','#d8442b','#f6d667','#6fa644'],
    need:{corntort:32, blackbeans:8, onion:4, cabbage:1, cheddar:4, salsa:2, lime:4, oil:4, chili:2, cumin:4},
    steps:['Chop the onion. Slice the cabbage thin and squeeze half the lime over it.','Heat the oil in a pan on medium. Cook the onion until soft, about 5 minutes.','Drain and rinse the beans. Add them with the chili powder, cumin and a splash of water. Cook 5 minutes, mashing some as you go.','Warm the tortillas in a dry pan, about 30 seconds a side.','Fill with beans, cabbage, cheese and salsa. Squeeze on the rest of the lime.']},
-  {id:'chicken-fried-rice', name:'Chicken fried rice', serves:4, mins:35, art:['#c9553a','#f4e3b5','#6fa644','#e98a2e','#c98f5a'],
+  {id:'chicken-fried-rice', type:'rice', name:'Chicken fried rice', serves:4, mins:35, art:['#c9553a','#f4e3b5','#6fa644','#e98a2e','#c98f5a'],
    need:{thighs:4, rice:6, eggs:8, peascarrots:8, greenonion:4, garlic:12, soy:12, oil:8},
    steps:['Cook the rice the way the bag says. Spread it on a plate to cool a little.','Cut the chicken into small pieces. Heat half the oil in a big pan on medium-high and cook the chicken until it reaches 165°F, about 7 minutes. Move it to a clean plate.','Add the rest of the oil. Scramble the eggs until set, then push them to the side.','Add chopped garlic and the frozen vegetables. Cook 3 minutes.','Stir in the rice, chicken and soy sauce. Cook 3 more minutes and top with sliced green onions.']},
-  {id:'turkey-chili', name:'Turkey and bean chili', serves:4, mins:40, art:['#7f2a1d','#a63420','#5a1f1a','#e2683a','#f0c04c'],
+  {id:'turkey-chili', type:'soup', name:'Turkey and bean chili', serves:4, mins:40, art:['#7f2a1d','#a63420','#5a1f1a','#e2683a','#f0c04c'],
    need:{turkey:4, kidney:8, tomatoes:8, onion:4, garlic:12, chili:8, cumin:4, salt:2, oil:4},
    steps:['Chop the onion and garlic. Cook the onion in the oil on medium for 5 minutes.','Add the turkey. Break it up and cook until no pink is left and it reaches 165°F, about 7 minutes.','Stir in the garlic, chili powder, cumin and salt for 1 minute.','Add the tomatoes with their juice and the drained beans.','Simmer on low for 20 minutes, stirring now and then.']},
-  {id:'lentil-soup', name:'Lentil vegetable soup', serves:4, mins:45, art:['#4f7a4a','#b8803a','#e07b2f','#7fae52','#c4402c'],
+  {id:'lentil-soup', type:'soup', name:'Lentil vegetable soup', serves:4, mins:45, art:['#4f7a4a','#b8803a','#e07b2f','#7fae52','#c4402c'],
    need:{lentils:6, carrot:12, celery:8, onion:4, garlic:12, tomatoes:4, broth:24, cumin:4, oil:4},
    steps:['Chop the onion, carrots and celery. Rinse the lentils.','Heat the oil in a big pot on medium. Cook the vegetables until soft, about 7 minutes.','Add chopped garlic and the cumin for 1 minute.','Add the lentils, tomatoes and broth. Bring to a boil.','Turn down to low and simmer 25 to 30 minutes, until the lentils are tender.']},
-  {id:'sausage-tray', name:'Sausage and potato tray', serves:4, mins:45, art:['#2f5d62','#b5472f','#f0c65a','#cc3b2b','#e6d3a3'],
+  {id:'sausage-tray', type:'oven', name:'Sausage and potato tray', serves:4, mins:45, art:['#2f5d62','#b5472f','#f0c65a','#cc3b2b','#e6d3a3'],
    need:{sausage:4, potato:6, pepper:8, onion:4, oil:8, paprika:4, garlicp:4, salt:2},
    steps:['Heat the oven to 425°F. Cut the potatoes into 1-inch pieces.','Toss the potatoes with half the oil and the salt on a big tray. Roast 15 minutes.','Slice the sausage, peppers and onion. Mix with the rest of the oil, the paprika and the garlic powder.','Add them to the tray and roast 20 more minutes, until the potatoes are soft and the sausage is hot all the way through.']},
-  {id:'tuna-pasta', name:'Lemon tuna pasta', serves:4, mins:20, art:['#f1c232','#f7e6b0','#7cb04f','#e9b79a','#fff6d6'],
+  {id:'tuna-pasta', type:'pasta', name:'Lemon tuna pasta', serves:4, mins:20, art:['#f1c232','#f7e6b0','#7cb04f','#e9b79a','#fff6d6'],
    need:{pasta:3, tuna:12, peas:6, lemon:4, garlic:12, parmesan:2, oil:12},
    steps:['Cook the spaghetti the way the box says. Add the peas for the last 2 minutes.','Save a cup of the pasta water, then drain.','In the same pot, warm the oil and chopped garlic on low for 1 minute.','Add the pasta, peas, drained tuna, lemon juice and a splash of the pasta water.','Stir in the parmesan and serve.']},
-  {id:'egg-burritos', name:'Egg and potato burritos', serves:4, mins:35, art:['#e2683a','#f7d25c','#d9a05b','#b8322a','#7aa84a'],
+  {id:'egg-burritos', type:'wraps', name:'Egg and potato burritos', serves:4, mins:35, art:['#e2683a','#f7d25c','#d9a05b','#b8322a','#7aa84a'],
    need:{flourtort:16, eggs:32, potato:4, pepper:4, cheddar:4, salsa:2, oil:8},
    steps:['Cut the potatoes into small cubes, about half an inch. Chop the pepper.','Heat the oil in a big pan on medium. Cook the potatoes with a lid on for 12 minutes, stirring a few times.','Add the pepper and cook 5 more minutes.','Beat the eggs, pour them in and stir until fully set.','Fill the tortillas with the eggs, cheese and salsa, then roll them up. They freeze well too.']},
-  {id:'chickpea-curry', name:'Coconut chickpea curry', serves:4, mins:35, art:['#e08e1b','#f3c45a','#d9822b','#3f7d4a','#fbeecb'],
+  {id:'chickpea-curry', type:'rice', name:'Coconut chickpea curry', serves:4, mins:35, art:['#e08e1b','#f3c45a','#d9822b','#3f7d4a','#fbeecb'],
    need:{chickpeas:8, coconut:4, tomatoes:4, spinach:4, onion:4, garlic:12, curry:8, rice:6, oil:4, salt:2},
    steps:['Start the rice the way the bag says.','Chop the onion and cook it in the oil on medium for 6 minutes. Add chopped garlic and the curry powder for 1 minute.','Add the tomatoes, coconut milk, salt and drained chickpeas.','Simmer 15 minutes.','Stir in the spinach until it wilts. Serve over the rice.']},
-  {id:'peanut-noodles', name:'Peanut noodles', serves:4, mins:20, art:['#8a4f2a','#e7bd7a','#e07b2f','#74a94b','#c98d4e'],
+  {id:'peanut-noodles', type:'pasta', name:'Peanut noodles', serves:4, mins:20, art:['#8a4f2a','#e7bd7a','#e07b2f','#74a94b','#c98d4e'],
    need:{pasta:3, pb:2, soy:16, lime:4, carrot:8, greenonion:4, garlic:8, sugar:4},
    steps:['Cook the spaghetti the way the box says. Save a cup of the pasta water, then drain.','In a bowl, whisk the peanut butter, soy sauce, lime juice, brown sugar, finely chopped garlic and half a cup of hot pasta water until smooth.','Grate the carrots and slice the green onions.','Toss the noodles with the sauce, adding more water if it’s thick. Top with the carrots and green onions.']},
-  {id:'chicken-broccoli', name:'Paprika chicken and broccoli', serves:4, mins:40, art:['#3c6e47','#c8662f','#5d9a45','#f6ecd2','#e09a4e'],
+  {id:'chicken-broccoli', type:'oven', name:'Paprika chicken and broccoli', serves:4, mins:40, art:['#3c6e47','#c8662f','#5d9a45','#f6ecd2','#e09a4e'],
    need:{thighs:6, broccoli:8, rice:6, oil:12, paprika:8, garlicp:4, salt:4},
    steps:['Heat the oven to 425°F. Start the rice the way the bag says.','Rub the chicken with a third of the oil, the paprika, garlic powder and half the salt. Lay it on a big tray.','Roast 10 minutes.','Cut the broccoli into florets and toss with the rest of the oil and salt. Add it to the tray.','Roast 12 to 15 more minutes, until the chicken reaches 165°F. Serve with the rice.']},
-  {id:'beef-cabbage', name:'Beef and cabbage bowls', serves:4, mins:30, art:['#a83a2a','#8a5236','#b9d27a','#f6ecd2','#e98a2e'],
+  {id:'beef-cabbage', type:'rice', name:'Beef and cabbage bowls', serves:4, mins:30, art:['#a83a2a','#8a5236','#b9d27a','#f6ecd2','#e98a2e'],
    need:{beef:4, cabbage:2, carrot:8, garlic:12, soy:12, sugar:4, rice:6, greenonion:4},
    steps:['Start the rice the way the bag says.','Slice the cabbage thin and grate the carrots.','Cook the beef in a big pan on medium-high, breaking it up, until browned and 160°F, about 7 minutes. Pour off the extra fat.','Add chopped garlic for 1 minute, then the cabbage and carrots. Cook 5 minutes.','Stir in the soy sauce and brown sugar. Serve over the rice with sliced green onions.']},
-  {id:'overnight-oats', name:'Berry overnight oats', serves:4, mins:10, late:'then overnight in the fridge', art:['#6b4a8a','#f3e6cf','#8e2f5c','#4c5aa8','#f0d98a'],
+  {id:'overnight-oats', type:'breakfast', name:'Berry overnight oats', serves:4, mins:10, late:'then overnight in the fridge', art:['#6b4a8a','#f3e6cf','#8e2f5c','#4c5aa8','#f0d98a'],
    need:{oats:8, milk:8, yogurt:4, berries:8, banana:8, pb:1},
    steps:['Mix the oats, milk and yogurt in a big bowl.','Split between 4 jars or cups. Add the berries and a spoon of peanut butter to each.','Cover and put in the fridge overnight.','Slice the bananas on top in the morning. Finish them within 3 days.']},
+  {id:'banana-pancakes', type:'breakfast', name:'Banana pancakes', serves:4, mins:25, art:['#e9a23b','#f3d79b','#d99a4e','#f6e7b8','#a8642f'],
+   need:{flour:6, bakingpowder:12, salt:2, eggs:8, milk:5, banana:8, butter:12},
+   steps:['Mash the bananas in a big bowl. Melt two-thirds of the butter, let it cool a little, and stir it in with the milk and eggs.','Add the flour, baking powder and salt. Stir until just mixed. A few lumps are fine.','Melt a little of the butter that’s left in a pan on medium. Pour in ¼ cup of batter for each pancake.','Cook until bubbles pop on top, 2 to 3 minutes. Flip and cook 2 more minutes, until the middle is set.','Keep going with the rest of the butter and batter.']},
+  {id:'spinach-scramble', type:'breakfast', name:'Cheesy spinach scramble', serves:4, mins:20, art:['#3c6e47','#f7d25c','#4f8f3f','#fbe9a0','#e9a23b'],
+   need:{eggs:32, spinach:4, cheddar:2, milk:1, onion:4, butter:8, salt:2, bread:32},
+   steps:['Chop the onion. Cook it in the butter on medium until soft, about 5 minutes.','Stir in the spinach until it wilts, about 1 minute.','Beat the eggs with the milk and salt. Pour them in and stir slowly until fully set, about 4 minutes.','Take the pan off the heat and stir in the cheese.','Toast the bread and serve it on the side.']},
+  {id:'french-toast', type:'breakfast', name:'Cinnamon French toast', serves:4, mins:25, art:['#8a4f2a','#e7bd7a','#c98232','#8e2f5c','#f0d9a8'],
+   need:{bread:32, eggs:16, milk:4, cinnamon:4, sugar:8, butter:8, berries:8},
+   steps:['Warm the berries with half the brown sugar in a small pot on low, until juicy.','In a wide dish, beat the eggs, milk, cinnamon and the rest of the brown sugar.','Melt some of the butter in a pan on medium. Soak each slice of bread about 20 seconds a side.','Cook 3 minutes a side, until golden and no wet egg is left. Add more butter as you go.','Spoon the warm berries on top.']},
+  {id:'apple-oatmeal', type:'breakfast', name:'Apple baked oatmeal', serves:4, mins:55, art:['#a83a2a','#d9b27c','#c98232','#f3e6cf','#b8322a'],
+   need:{oats:8, milk:7, eggs:4, apple:8, sugar:16, butter:8, cinnamon:4, bakingpowder:4, salt:1},
+   steps:['Heat the oven to 375°F. Grease an 8-inch baking dish with a little of the butter, and melt the rest.','Chop the apples into small pieces.','Mix the oats, brown sugar, cinnamon, baking powder and salt. Stir in the milk, egg, melted butter and apples.','Pour it into the dish and bake 35 to 40 minutes, until the middle is set.','Let it cool 5 minutes before you cut it. It warms up well the next day.']},
+  {id:'sweet-potato-hash', type:'breakfast', name:'Sweet potato hash with eggs', serves:4, mins:40, art:['#2f5d62','#d9772b','#f7e6b0','#cc3b2b','#f0c65a'],
+   need:{sweetpotato:8, pepper:4, onion:4, eggs:32, oil:12, paprika:4, salt:4},
+   steps:['Peel the sweet potatoes and cut them into half-inch cubes. Chop the pepper and onion.','Heat the oil in your biggest pan on medium. Cook the sweet potatoes with a lid on for 12 minutes, stirring a few times.','Add the pepper, onion, paprika and salt. Cook without the lid for 7 minutes, until everything is soft.','Make 8 dips and crack an egg into each. Use two pans if yours is small.','Put the lid on and cook 5 to 7 minutes, until the whites and yolks are firm.']},
+  {id:'broccoli-egg-cups', type:'breakfast', name:'Broccoli cheddar egg cups', serves:4, mins:40, art:['#4c5aa8','#f7d96a','#5d9a45','#e9a23b','#fbeecb'],
+   need:{eggs:40, broccoli:4, cheddar:4, milk:1, greenonion:4, salt:2, oil:4},
+   steps:['Heat the oven to 350°F. Grease a 12-cup muffin pan well with the oil.','Chop the broccoli very small and slice the green onions. Split them between the cups.','Beat the eggs with the milk and salt. Pour into the cups and top with the cheese.','Bake 20 to 25 minutes, until the middles are set and reach 160°F.','Let them cool 5 minutes, then loosen with a knife. They keep 3 days in the fridge.']},
+  {id:'chicken-noodle-soup', type:'soup', name:'Chicken noodle soup', serves:4, mins:45, art:['#d9902f','#f3dc96','#e07b2f','#8fbf5a','#f8efd2'],
+   need:{thighs:5, pasta:2, carrot:12, celery:12, onion:4, garlic:12, broth:32, oil:4, salt:2},
+   steps:['Chop the onion, carrots and celery. Cook them in the oil in a big pot on medium for 7 minutes.','Add chopped garlic for 1 minute, then the broth, salt and whole chicken thighs.','Bring to a boil, turn down to low and simmer 15 minutes, until the chicken reaches 165°F.','Move the chicken to a clean plate and shred it with two forks.','Break the spaghetti into short pieces. Boil it in the soup until soft, about 10 minutes, then stir the chicken back in.']},
+  {id:'black-bean-soup', type:'soup', name:'Black bean soup', serves:4, mins:35, art:['#6b4a8a','#3b2430','#5a3140','#f6ecd2','#6fa644'],
+   need:{blackbeans:12, onion:4, pepper:4, garlic:16, broth:12, cumin:8, chili:4, oil:4, lime:4, yogurt:2},
+   steps:['Chop the onion and pepper. Cook them in the oil in a big pot on medium for 7 minutes.','Add chopped garlic, the cumin and the chili powder for 1 minute.','Drain and rinse the beans. Add them with the broth and simmer 15 minutes.','Mash some of the beans in the pot to make it thick.','Squeeze in the lime and top each bowl with a spoon of yogurt.']},
+  {id:'potato-corn-chowder', type:'soup', name:'Potato corn chowder', serves:4, mins:45, art:['#c9553a','#f6e3a5','#f0c040','#fbf1cf','#7aa84a'],
+   need:{potato:8, corn:8, onion:4, celery:8, butter:12, flour:1, broth:16, milk:8, cheddar:4, salt:2},
+   steps:['Cut the potatoes into half-inch cubes. Chop the onion and celery.','Melt the butter in a big pot on medium. Cook the onion and celery for 6 minutes, then stir in the flour for 1 minute.','Pour in the broth a little at a time, stirring. Add the potatoes and salt.','Simmer 15 minutes, until the potatoes are soft.','Stir in the milk and corn. Heat 5 minutes without boiling, then take it off the heat and stir in the cheese.']},
+  {id:'white-bean-sausage-soup', type:'soup', name:'White bean and sausage soup', serves:4, mins:35, art:['#2f5d62','#ead9a8','#b5472f','#4f8f3f','#f6ecd2'],
+   need:{sausage:4, whitebeans:8, carrot:12, onion:4, garlic:12, broth:24, spinach:4, oregano:4, oil:4},
+   steps:['Slice the sausage. Chop the onion and carrots.','Brown the sausage in the oil in a big pot on medium, about 5 minutes. Add the onion and carrots for 6 minutes.','Add chopped garlic and the oregano for 1 minute.','Drain and rinse the beans. Add them with the broth and simmer 12 minutes, until the carrots are soft.','Stir in the spinach until it wilts.']},
+  {id:'beef-potato-soup', type:'soup', name:'Beef and potato soup', serves:4, mins:45, art:['#4f7a4a','#b0522f','#8a5236','#f0d28a','#6fa644'],
+   need:{beef:4, potato:6, carrot:12, onion:4, garlic:12, tomatoes:4, broth:16, greenbeans:8, oregano:4, salt:2},
+   steps:['Chop the onion and carrots. Cut the potatoes into half-inch cubes.','Cook the beef and onion in a big pot on medium-high, breaking up the beef, until browned and 160°F, about 8 minutes. Pour off the extra fat.','Add chopped garlic, the oregano and the salt for 1 minute.','Add the tomatoes with their juice, broth, potatoes and carrots. Simmer 15 minutes.','Add the green beans and cook 5 more minutes, until everything is tender.']},
+  {id:'meat-sauce-spaghetti', type:'pasta', name:'Spaghetti with meat sauce', serves:4, mins:30, art:['#3c6e47','#f1d99a','#b5331f','#8f2a1a','#f8efd2'],
+   need:{pasta:3, beef:4, sauce:4, onion:4, garlic:12, parmesan:1},
+   steps:['Chop the onion. Cook it with the beef in a big pan on medium-high, breaking it up, until browned and 160°F, about 8 minutes. Pour off the extra fat.','Add chopped garlic for 1 minute.','Pour in the pasta sauce and simmer on low for 12 minutes.','While it simmers, cook the spaghetti the way the box says, then drain.','Serve the sauce over the spaghetti with the parmesan on top.']},
+  {id:'pea-mac-cheese', type:'pasta', name:'Stovetop mac and cheese with peas', serves:4, mins:25, art:['#4c5aa8','#f5b93c','#f8cf62','#7cb04f','#fbe3a0'],
+   need:{macaroni:3, butter:16, flour:1, milk:12, cheddar:8, peas:8, salt:2},
+   steps:['Cook the macaroni the way the box says. Add the peas for the last 2 minutes, then drain.','In the same pot, melt the butter on medium. Stir in the flour for 1 minute.','Pour in the milk a little at a time, stirring. Cook until it’s thick enough to coat a spoon, about 5 minutes.','Take it off the heat. Stir in the cheese and salt until smooth.','Stir the macaroni and peas back in.']},
+  {id:'broccoli-bean-pasta', type:'pasta', name:'Garlic butter pasta with broccoli', serves:4, mins:25, art:['#7f2a1d','#f4e3b5','#5d9a45','#fbf4dc','#f0d060'],
+   need:{pasta:3, broccoli:8, whitebeans:4, garlic:24, butter:16, lemon:4, salt:2},
+   steps:['Cut the broccoli into small florets. Drain and rinse the beans.','Cook the spaghetti the way the box says. Add the broccoli for the last 3 minutes.','Save a cup of the pasta water, then drain.','In the same pot, melt the butter on low. Add finely chopped garlic for 2 minutes, without letting it brown.','Add the spaghetti, broccoli, beans, salt, lemon juice and a splash of the pasta water. Toss until hot.']},
+  {id:'egg-cabbage-noodles', type:'pasta', name:'Egg and cabbage noodles', serves:4, mins:25, art:['#c9553a','#e3b56c','#b9d27a','#f7d25c','#e98a2e'],
+   need:{pasta:3, eggs:16, cabbage:2, carrot:8, greenonion:4, garlic:12, soy:20, sugar:4, oil:8},
+   steps:['Cook the spaghetti the way the box says, then drain.','Slice the cabbage thin and grate the carrots. Slice the green onions.','Heat half the oil in a big pan on medium. Scramble the eggs until fully set, then move them to a plate.','Add the rest of the oil, the cabbage and the carrots. Cook on medium-high for 5 minutes, then add chopped garlic for 1 minute.','Add the spaghetti, soy sauce, brown sugar and eggs. Toss 2 minutes and top with the green onions.']},
+  {id:'chili-mac', type:'pasta', name:'One-pot turkey chili mac', serves:4, mins:40, art:['#e9a23b','#a63420','#e8b04a','#7f2a1d','#f6d667'],
+   need:{macaroni:2, turkey:4, kidney:4, tomatoes:4, broth:10, onion:4, garlic:12, chili:6, cumin:4, cheddar:4, oil:4},
+   steps:['Chop the onion. Cook it in the oil in a big pot on medium for 5 minutes.','Add the turkey. Break it up and cook until no pink is left and it reaches 165°F, about 7 minutes.','Stir in chopped garlic, the chili powder and the cumin for 1 minute.','Add the tomatoes with their juice, the broth, drained beans and dry macaroni. Bring to a boil.','Turn down to low, cover, and cook about 12 minutes, stirring often, until the macaroni is soft. Stir in the cheese.']},
+  {id:'sausage-beans-rice', type:'rice', name:'Smoky sausage, beans and rice', serves:4, mins:35, art:['#e08e1b','#f6ecd2','#8f2a1a','#b5472f','#6fa644'],
+   need:{sausage:4, kidney:8, rice:6, onion:4, pepper:4, celery:8, garlic:12, paprika:8, broth:4, oil:4},
+   steps:['Start the rice the way the bag says.','Slice the sausage. Chop the onion, pepper and celery.','Brown the sausage in the oil in a big pan on medium, about 5 minutes. Add the vegetables and cook until soft, about 7 minutes.','Add chopped garlic and the paprika for 1 minute.','Add the drained beans and broth. Simmer 10 minutes, mashing a few beans to make it thick. Serve over the rice.']},
+  {id:'burrito-bowls', type:'rice', name:'Chicken burrito bowls', serves:4, mins:35, art:['#6b4a8a','#f6ecd2','#c8662f','#3b2430','#f0c040'],
+   need:{thighs:5, rice:6, blackbeans:4, corn:6, salsa:4, cheddar:2, lime:4, chili:4, cumin:4, salt:2, oil:4},
+   steps:['Start the rice the way the bag says.','Cut the chicken into small pieces. Mix with the chili powder, cumin and salt.','Heat the oil in a big pan on medium-high. Cook the chicken until it reaches 165°F, about 8 minutes.','Add the drained beans and the corn. Cook 4 minutes, until hot.','Stir half the lime juice into the rice. Top with the chicken, salsa and cheese, and squeeze on the rest of the lime.']},
+  {id:'tofu-stir-fry', type:'rice', name:'Tofu and vegetable stir-fry', serves:4, mins:35, art:['#8a4f2a','#f6ecd2','#f3dfae','#5d9a45','#e07b2f'],
+   need:{tofu:8, stirfry:16, rice:6, soy:16, sugar:4, garlic:12, greenonion:4, oil:12},
+   steps:['Start the rice the way the bag says.','Drain the tofu, pat it dry with a towel and cut it into cubes.','Heat two-thirds of the oil in a big pan on medium-high. Cook the tofu until golden, about 10 minutes, turning it now and then. Move it to a plate.','Add the rest of the oil and the frozen vegetables. Cook 6 minutes, then add chopped garlic for 1 minute.','Stir in the soy sauce, brown sugar and tofu for 1 minute. Serve over the rice with sliced green onions.']},
+  {id:'lentils-rice', type:'rice', name:'Lentils and rice with golden onions', serves:4, mins:55, art:['#3c6e47','#b98a4e','#8a5a2b','#e0b060','#f8f0dc'],
+   need:{lentils:4, rice:4, onion:12, oil:16, cumin:8, salt:4, yogurt:4, cucumber:4, lemon:4},
+   steps:['Slice the onions thin. Cook them in the oil in a wide pan on medium for 25 minutes, stirring often, until deep golden.','While they cook, rinse the lentils. Simmer them in a pot with 4 cups of water, covered, for 15 minutes.','Stir the rice, cumin and salt into the lentils. Cover and cook on low for 20 minutes, until the water is gone and the lentils are tender. Add a splash of water if it dries out early.','Chop the cucumber and mix it with the yogurt and lemon juice.','Top the lentils and rice with the onions, and serve with the yogurt.']},
+  {id:'turkey-tacos', type:'wraps', name:'Ground turkey tacos', serves:4, mins:20, art:['#2f5d62','#a8602f','#7aa84a','#f6d667','#d8442b'],
+   need:{turkey:4, corntort:48, lettuce:2, cheddar:4, salsa:4, chili:4, cumin:4, garlicp:4, salt:2, oil:4},
+   steps:['Heat the oil in a pan on medium-high. Add the turkey and break it up. Cook until no pink is left and it reaches 165°F, about 7 minutes.','Stir in the chili powder, cumin, garlic powder, salt and a splash of water. Cook 2 minutes.','Slice the lettuce thin.','Warm the tortillas in a dry pan, about 30 seconds a side.','Fill with the turkey, lettuce, cheese and salsa.']},
+  {id:'corn-quesadillas', type:'wraps', name:'Bean and corn quesadillas', serves:4, mins:25, art:['#a83a2a','#f0c98a','#3b2430','#f0c040','#f8dc7a'],
+   need:{flourtort:16, blackbeans:4, corn:4, cheddar:8, greenonion:4, cumin:4, salsa:2, oil:8},
+   steps:['Drain and rinse the beans. Mash them a little with the cumin.','Stir in the corn, sliced green onions and cheese.','Spread the mix over half of each tortilla, then fold the other half over.','Heat a little of the oil in a pan on medium. Cook the quesadillas about 3 minutes a side, until crisp and hot in the middle. Add more oil for each batch.','Cut into wedges and serve with the salsa.']},
+  {id:'tuna-wraps', type:'wraps', name:'Crunchy tuna wraps', serves:4, mins:15, art:['#4c5aa8','#ecd9ae','#e6b79a','#8fbf5a','#e07b2f'],
+   need:{flourtort:16, tuna:12, yogurt:2, celery:8, carrot:4, lemon:4, lettuce:2, salt:1},
+   steps:['Chop the celery small and grate the carrot.','Drain the tuna. Mix it with the yogurt, celery, carrot, salt and half the lemon juice.','Taste it, and add more lemon if you like.','Slice the lettuce and lay it on the tortillas. Spoon on the tuna.','Fold in the sides and roll them up tight.']},
+  {id:'fish-tacos', type:'wraps', name:'Fish tacos with lime slaw', serves:4, mins:25, art:['#1f6f78','#f3e2bd','#f8f1df','#a9cf7a','#e98a2e'],
+   need:{fish:5, corntort:48, cabbage:1, yogurt:2, lime:8, chili:4, garlicp:4, salt:2, oil:8},
+   steps:['Thaw the fish the way the bag says, and pat it dry.','Slice the cabbage thin. Mix it with the yogurt, the juice of one lime and half the salt.','Rub the fish with the chili powder, garlic powder and the rest of the salt.','Heat the oil in a big pan on medium-high. Cook the fish 3 to 4 minutes a side, until it flakes and reaches 145°F.','Warm the tortillas in a dry pan. Fill with the fish and slaw, and squeeze on the other lime.']},
+  {id:'chickpea-pitas', type:'wraps', name:'Crispy chickpea pitas', serves:4, mins:35, art:['#c8662f','#e9cf9c','#d9a045','#8fbf5a','#fbf6e6'],
+   need:{pita:16, chickpeas:8, cucumber:4, lettuce:2, yogurt:4, lemon:4, garlic:4, cumin:8, paprika:4, salt:2, oil:8},
+   steps:['Heat the oven to 425°F. Drain and rinse the chickpeas, and pat them very dry.','Toss them on a tray with the oil, cumin, paprika and half the salt. Roast 20 to 25 minutes, until crisp.','Mix the yogurt, lemon juice, finely chopped garlic and the rest of the salt.','Chop the cucumber and slice the lettuce.','Warm the pitas, then fill with everything and spoon on the sauce.']},
+  {id:'mini-meatloaves', type:'oven', name:'Mini turkey meatloaves and potatoes', serves:4, mins:60, art:['#7f2a1d','#a8602f','#f0d28a','#c8442b','#f6e3a5'],
+   need:{turkey:6, oats:2, eggs:4, onion:4, salsa:2, garlicp:4, salt:4, potato:8, oil:8},
+   steps:['Heat the oven to 400°F. Cut the potatoes into 1-inch pieces. Toss them on a big tray with the oil and half the salt, and roast 15 minutes.','Chop the onion very small. Mix it gently with the turkey, oats, egg, salsa, garlic powder and the rest of the salt.','Shape into 8 small loaves and wash your hands.','Push the potatoes to one side and add the loaves to the tray.','Bake 25 to 30 more minutes, until the loaves reach 165°F in the middle and the potatoes are soft.']},
+  {id:'pork-apples', type:'oven', name:'Pork chops with sweet potatoes and apples', serves:4, mins:50, art:['#4f7a4a','#d9772b','#c98f5a','#b8322a','#f3dfae'],
+   need:{pork:6, sweetpotato:8, apple:8, oil:12, paprika:8, garlicp:4, salt:4},
+   steps:['Heat the oven to 425°F. Peel the sweet potatoes and cut them into 1-inch pieces.','Toss them on a big tray with a third of the oil and half the salt. Roast 20 minutes.','Rub the pork chops with another third of the oil, the paprika, garlic powder and the rest of the salt. Cut the apples into wedges and toss with the oil that’s left.','Add the pork chops and apples to the tray. Roast 12 to 18 more minutes, until the pork reaches 145°F.','Let the pork rest 3 minutes before you cut it.']},
+  {id:'enchilada-bake', type:'oven', name:'Black bean enchilada bake', serves:4, mins:45, art:['#e08e1b','#b5331f','#f6d667','#3b2430','#f0c040'],
+   need:{corntort:48, blackbeans:8, corn:8, salsa:8, cheddar:8, cumin:4, oil:4},
+   steps:['Heat the oven to 375°F. Grease a 9 by 13 inch baking dish with the oil.','Drain and rinse the beans. Mix them with the corn and cumin.','Spread a quarter of the salsa in the dish. Cover with half the tortillas, torn to fit.','Add half the beans, a third of the cheese and another quarter of the salsa. Do the same layers again.','Finish with the rest of the salsa and cheese. Bake 25 minutes, until hot and bubbling, then let it sit 5 minutes.']},
+  {id:'lemon-fish-tray', type:'oven', name:'Lemon fish, potatoes and green beans', serves:4, mins:45, art:['#1f6f78','#f8f1df','#6fa644','#f0d060','#f0d28a'],
+   need:{fish:6, potato:6, greenbeans:16, lemon:4, garlic:12, butter:12, oil:8, salt:4},
+   steps:['Thaw the fish the way the bag says, and pat it dry. Heat the oven to 425°F.','Cut the potatoes into half-inch pieces. Toss them on a big tray with half the oil and half the salt. Roast 20 minutes.','Toss the green beans with the rest of the oil. Melt the butter and mix it with chopped garlic, half the lemon juice and the rest of the salt.','Add the green beans and fish to the tray, and spoon the garlic butter over the fish.','Roast 12 to 15 more minutes, until the fish flakes and reaches 145°F. Squeeze on the rest of the lemon.']},
+  {id:'pita-pizzas', type:'oven', name:'Veggie pita pizzas', serves:4, mins:25, art:['#3c6e47','#c8341f','#fbeecb','#6fa644','#e9a23b'],
+   need:{pita:32, sauce:2, mozzarella:8, pepper:4, zucchini:4, oregano:4, oil:4},
+   steps:['Heat the oven to 425°F. Slice the pepper and zucchini as thin as you can.','Cook them in the oil in a pan on medium-high for 4 minutes, so they don’t make the pizzas soggy.','Lay the pitas on two trays. Spread on the pasta sauce and sprinkle with the oregano.','Top with the cheese and vegetables.','Bake 8 to 10 minutes, until the cheese melts and the edges are crisp.']},
+  {id:'loco-moco', type:'island', name:'Loco moco', serves:4, mins:40, art:['#1f6f78','#f6ecd2','#7a4427','#f7d25c','#fbf6e6'],
+   need:{beef:4, rice:6, eggs:16, onion:4, butter:12, flour:1, broth:10, soy:8, salt:2, oil:4},
+   steps:['Start the rice the way the bag says. Slice the onion thin.','Mix the beef with the salt and shape it into 4 thin patties. Cook them in a big pan on medium-high until they reach 160°F, about 4 minutes a side. Move them to a clean plate.','Turn the pan down to medium. Cook the onion in the butter for 8 minutes, then stir in the flour for 1 minute.','Pour in the broth a little at a time, stirring, then the soy sauce. Simmer until it’s a thick gravy, about 5 minutes.','Fry the eggs in the oil in another pan until the whites and yolks are firm.','Fill bowls with rice, then a patty, plenty of gravy and an egg on top.']},
+  {id:'shoyu-chicken', type:'island', name:'Shoyu chicken', serves:4, mins:45, art:['#c8662f','#f6ecd2','#7a3f1d','#a8602f','#6fa644'],
+   need:{thighs:6, soy:32, sugar:24, garlic:16, ginger:4, greenonion:4, rice:6},
+   steps:['In a wide pot, mix the soy sauce, brown sugar, chopped garlic, ginger and 1 cup of water.','Add the chicken and bring it to a boil. Turn down to low, cover, and simmer 20 minutes. Turn the chicken over halfway.','While it simmers, cook the rice the way the bag says.','Take off the lid and simmer 10 more minutes, until the chicken is tender and at least 165°F.','Serve over the rice with sliced green onions and a little of the sauce. It’s salty, so go easy.']},
+  {id:'chicken-long-rice', type:'island', name:'Chicken long rice', serves:4, mins:45, art:['#3c6e47','#f3ead0','#fbf6e6','#e6d3a3','#6fa644'],
+   need:{thighs:4, beanthread:24, broth:24, garlic:16, ginger:4, greenonion:4, soy:4, salt:2},
+   steps:['Put the chicken, broth, chopped garlic, ginger and salt in a big pot. Bring to a boil, then simmer on low for 20 minutes, until the chicken reaches 165°F.','While it simmers, soak the bean thread noodles in warm water for 15 minutes. Drain them and cut them shorter with clean scissors.','Move the chicken to a clean plate and shred it with two forks.','Simmer the noodles in the broth until clear and soft, about 5 minutes.','Stir in the chicken, soy sauce and sliced green onions.']},
+  {id:'kalua-pork', type:'island', name:'Slow cooker kalua-style pork', serves:4, mins:20, late:'then 8 to 10 hours in the slow cooker', art:['#4f7a4a','#f6ecd2','#a8653f','#8a4a2b','#cfe0a0'],
+   need:{porkshoulder:10, salt:8, liquidsmoke:4, cabbage:2, rice:6},
+   steps:['Poke the pork all over with a fork. Rub it with the salt and liquid smoke.','Put it in the slow cooker with half a cup of water. Cover and cook on low for 8 to 10 hours, until it falls apart.','Take out the pork and shred it with two forks. Throw out the big pieces of fat.','Chop the cabbage. Cook it in the slow cooker juices on high until soft, about 30 minutes, then stir the pork back in.','While the cabbage cooks, make the rice the way the bag says. Serve the pork over it.']},
+  {id:'garlic-shrimp', type:'island', name:'Garlic butter shrimp plate', serves:4, mins:30, art:['#a83a2a','#f6ecd2','#f0956a','#f7c79a','#f0d060'],
+   need:{shrimp:6, garlic:40, butter:24, flour:1, paprika:4, salt:2, lemon:4, oil:4, rice:6},
+   steps:['Start the rice the way the bag says. Thaw the shrimp the way the bag says, and pat it very dry.','Toss the shrimp with the flour, paprika and salt.','Heat the oil and a third of the butter in a big pan on medium-high. Cook the shrimp about 2 minutes a side, until it’s firm and no longer see-through. Move it to a clean plate.','Turn down to low. Melt the rest of the butter and cook finely chopped garlic for 3 minutes, until it’s just golden.','Stir in the shrimp and half the lemon juice. Spoon it all over the rice, with the rest of the lemon on the side.']},
+  {id:'teriyaki-musubi', type:'island', name:'Teriyaki musubi', serves:4, mins:45, art:['#e9a23b','#fbf6e6','#c8604a','#23352b','#f6ecd2'],
+   need:{lunchmeat:4, stickyrice:8, nori:16, soy:12, sugar:12},
+   steps:['Rinse the rice and cook it the way the bag says. Let it cool until you can handle it.','Cut the luncheon meat into 8 slices. Brown them in a dry pan on medium, about 3 minutes a side.','Add the soy sauce and brown sugar. Turn the slices until they’re shiny, about 1 minute.','Cut the seaweed sheets in half to make 8 strips. With wet hands, press the rice into 8 firm blocks the size of the slices.','Put a slice on each block and wrap a strip around it. Eat them the same day, and put them in the fridge if they won’t be eaten within 2 hours.']},
+  {id:'huli-chicken', type:'island', name:'Huli-style chicken with pineapple', serves:4, mins:45, art:['#1c5637','#f6ecd2','#a8501f','#f3c93c','#c8662f'],
+   need:{thighs:6, pineapple:4, soy:16, sugar:16, ketchup:16, garlic:12, ginger:4, rice:6, oil:4},
+   steps:['Heat the oven to 425°F. Grease a big tray with the oil. Drain the pineapple and save the juice.','Simmer the soy sauce, brown sugar, ketchup, chopped garlic, ginger and half a cup of the pineapple juice for 8 minutes, until a little thick. Pour half into a clean bowl for the table.','Lay the chicken and pineapple on the tray. Brush the chicken with half of the sauce that’s left in the pot.','Roast 12 minutes. Turn the chicken over, brush on the rest of the pot’s sauce, and roast 10 to 12 more minutes, until it reaches 165°F.','Cook the rice while the chicken roasts. Serve with the sauce from the bowl.']},
+  {id:'oven-katsu', type:'island', name:'Oven chicken katsu', serves:4, mins:45, art:['#6b4a8a','#f6ecd2','#d9953f','#c98232','#cfe0a0'],
+   need:{thighs:6, panko:8, flour:2, eggs:8, oil:12, salt:2, cabbage:1, ketchup:16, soy:8, sugar:4, rice:6},
+   steps:['Heat the oven to 425°F. Start the rice the way the bag says.','Stir the panko and oil in a dry pan on medium until golden, about 4 minutes. Let it cool in a wide dish.','Put the flour and salt in one dish and beat the eggs in another. Dip each piece of chicken in the flour, then the egg, then the panko. Lay them on a big tray and wash your hands.','Bake 20 to 25 minutes, until the chicken reaches 165°F.','Mix the ketchup, soy sauce and brown sugar for the sauce. Slice the cabbage very thin.','Slice the chicken and serve it with the rice, cabbage and sauce.']},
 ];
 
 // What one pack usually is, and how much it covers in the item's own unit. Anything not here is priced each, or as one pack.
 const PACKS = {garlic:['1 head', 10], carrot:['1 lb bag', 6], celery:['1 bunch', 8], potato:['5 lb bag', 5], eggs:['1 dozen', 12], cheddar:['8 oz bag', 2], parmesan:['8 oz tub', 2],
   turkey:['1 lb pack', 1], beef:['1 lb pack', 1], milk:['half gallon', 8], yogurt:['32 oz tub', 3.5], peas:['12 oz bag', 2], peascarrots:['12 oz bag', 2], berries:['16 oz bag', 3],
   salsa:['16 oz jar', 1.75], broth:['32 oz carton', 4], pb:['16 oz jar', 1.75], rice:['2 lb bag', 4.5], pasta:['1 lb box', 1], lentils:['1 lb bag', 2.25], oats:['18 oz canister', 6],
-  corntort:['pack of 30', 30], flourtort:['pack of 8', 8]};
+  corntort:['pack of 30', 30], flourtort:['pack of 8', 8], fish:['2 lb bag', 2], mozzarella:['8 oz bag', 2], butter:['1 lb box', 32], corn:['12 oz bag', 2], greenbeans:['12 oz bag', 2.75], stirfry:['12 oz bag', 3],
+  macaroni:['1 lb box', 1], bread:['1 loaf', 20], pita:['pack of 6', 6], flour:['5 lb bag', 18],
+  shrimp:['1 lb bag', 1], panko:['8 oz box', 4], stickyrice:['5 lb bag', 11.5], beanthread:['8 oz pack', 8], nori:['pack of 10', 10]};
 // Other names people type for the items above.
 const ALIASES = {onion:'onion', scallions:'greenonion', cheddar:'cheddar', 'cheddar cheese':'cheddar', parmesan:'parmesan', 'parmesan cheese':'parmesan', 'chicken thighs':'thighs', cabbage:'cabbage', rice:'rice',
-  spinach:'spinach', lentils:'lentils', oats:'oats', 'vegetable oil':'oil', cumin:'cumin', 'garbanzo beans':'chickpeas', 'spaghetti noodles':'pasta', 'corn tortillas':'corntort', 'flour tortillas':'flourtort'};
+  spinach:'spinach', lentils:'lentils', oats:'oats', 'vegetable oil':'oil', cumin:'cumin', 'garbanzo beans':'chickpeas', 'spaghetti noodles':'pasta', 'corn tortillas':'corntort', 'flour tortillas':'flourtort',
+  flour:'flour', tofu:'tofu', bread:'bread', pitas:'pita', macaroni:'macaroni', 'pork chops':'pork', mozzarella:'mozzarella', 'mozzarella cheese':'mozzarella', tilapia:'fish', oregano:'oregano', cinnamon:'cinnamon', 'marinara sauce':'sauce', shrimp:'shrimp', panko:'panko', nori:'nori', 'pineapple chunks':'pineapple', 'calrose rice':'stickyrice'};
+// Items added in 1.1.0. Before that, typed lines for them had a line of their own (see readState).
+const ADDED = ['sweetpotato', 'zucchini', 'lettuce', 'cucumber', 'apple', 'tofu', 'pork', 'mozzarella', 'butter', 'corn', 'greenbeans', 'stirfry', 'fish', 'whitebeans', 'sauce', 'macaroni', 'bread', 'pita', 'flour', 'oregano', 'cinnamon', 'bakingpowder',
+  'porkshoulder', 'shrimp', 'pineapple', 'lunchmeat', 'panko', 'stickyrice', 'beanthread', 'nori', 'ginger', 'ketchup', 'liquidsmoke'];
 const PALETTES = [['#c9553a', '#f4e3b5', '#6fa644', '#e98a2e', '#c98f5a'], ['#2f5d62', '#f0c65a', '#cc3b2b', '#e6d3a3', '#7aa84a'], ['#e9a23b', '#7f2a1d', '#f6d667', '#d8442b', '#6fa644'], ['#6b4a8a', '#f3e6cf', '#e07b2f', '#74a94b', '#c4402c'], ['#3c6e47', '#e7bd7a', '#c8662f', '#fbeecb', '#5d9a45']];
 
 // ---- logic (plain functions, no screen) ----
 const contains = r => { const s = new Set(); for (const k in r.need) for (const a of ITEMS[k][3].split(' ')) if (a) s.add(a); return s; };
 const protein = r => Object.entries(r.need).reduce((t, [k, q]) => t + (PROTEIN[k] || 0) * q / 4, 0) / r.serves;
 const FILTERS = {
-  veg:['Vegetarian', r => !['meat', 'fish'].some(a => contains(r).has(a))],
+  veg:['Vegetarian', r => !['meat', 'fish', 'shellfish'].some(a => contains(r).has(a))],
   dairy:['No dairy', r => !contains(r).has('milk')],
   gluten:['No wheat or oats', r => !['wheat', 'oats'].some(a => contains(r).has(a))],
   nuts:['No peanuts', r => !contains(r).has('peanut')],
@@ -328,6 +474,18 @@ const FILTERS = {
 // The app can't know what's in a recipe you typed, so it uses the tags you ticked.
 const OWN_TAGS = ['veg', 'dairy', 'gluten', 'nuts', 'protein'];
 const matches = (r, on) => on.every(f => r.own ? (f === 'fast' ? r.mins > 0 && r.mins <= 30 : r.tags.includes(f)) : FILTERS[f][1](r));
+
+// ---- finding recipes ----
+const typeOf = r => r.own ? 'own' : r.type;
+const plainWords = text => text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+// Every word typed has to start a word in the recipe's name, type or ingredients, so "chick sou" finds chicken noodle soup.
+function finds(r, text) {
+  const asked = plainWords(text);
+  if (!asked.length) return true;
+  const inside = r.own ? r.items : Object.keys(r.need).map(k => ITEMS[k][0] + (ITEMS[k][1] === 7 ? '' : ' ' + ITEMS[k][4]));
+  const has = plainWords([r.name, TYPES[typeOf(r)], ...inside].join(' ')).flatMap(w => [w, singular(w)]);
+  return asked.every(w => has.some(h => h.startsWith(w) || h.startsWith(singular(w))));
+}
 
 const ONE = 48;
 const FRACTIONS = [[6, '⅛'], [12, '¼'], [16, '⅓'], [18, '⅜'], [24, '½'], [30, '⅝'], [32, '⅔'], [36, '¾'], [42, '⅞'], [48, '']];
@@ -514,6 +672,18 @@ function readState(raw) {
   const ids = new Set(s.custom.map(c => c.id));
   if (raw.checked && typeof raw.checked === 'object') for (const k of Object.keys(raw.checked).slice(0, 2000)) { const n = raw.checked[k]; if ((ids.has(k) || isListKey(k)) && Number.isInteger(n) && n > 0 && n < 1e8) s.checked[k] = n; }
   if (raw.prices && typeof raw.prices === 'object') for (const k of Object.keys(raw.prices).slice(0, LIMITS.prices)) if (isListKey(k)) { const p = readSavedPrice(raw.prices[k], k); if (p) s.prices[k] = p; }
+  // Version 1.1.0 learned new items, like butter. A price or checkmark saved on a typed line for one moves to the shared item.
+  for (const line of s.own.flatMap(r => r.items)) {
+    const p = parseLine(line), old = looseKey(p.name, p.unit), k = needs({own:true, items:[line]})[0].key;
+    if (!ADDED.includes(k) || s.custom.some(c => looseKey(c.name, '') === old)) continue;
+    const fit = q => q ? convert(q, p.unit, ITEMS[k][2]) : 0;
+    if (s.checked[old]) { if (!s.checked[k] && fit(s.checked[old])) s.checked[k] = fit(s.checked[old]); delete s.checked[old]; }
+    if (s.prices[old]) {
+      const {name, size, ...paid} = s.prices[old], covers = fit(size);
+      if (!s.prices[k]) s.prices[k] = {...paid, ...(covers ? {size:covers} : {})};
+      delete s.prices[old];
+    }
+  }
   for (const k of ['new', ...s.own.map(r => r.id)]) { const f = readForm(own(raw.forms, k)); if (f) s.forms[k] = f; }
   if (Array.isArray(raw.filters)) s.filters = Object.keys(FILTERS).filter(f => raw.filters.includes(f));
   if (typeof raw.draft === 'string') s.draft = raw.draft.slice(0, 60);
@@ -787,18 +957,40 @@ const artOf = r => r.art || PALETTES[[...r.id].reduce((t, c) => t + c.charCodeAt
 const pickLabel = r => state.picks[r.id] ? 'On your list ✓' : 'Add to list';
 const timeText = r => (r.mins ? r.mins + ' min' + (r.late ? ', ' + r.late : '') + ' · ' : '') + (r.mins ? 'serves ' : 'Serves ') + r.serves;
 
+// Which types are open, just for this visit. A search opens every type with a match, and shut holds the ones closed again.
+const opened = new Set(), shut = new Set();
+let showFilters = false;
+const chevron = () => icon('M6 9l6 6 6-6');
+function recipeCard(r) {
+  return el('li', null, {}, bowl(artOf(r), r.id), el('div', null, {class:'body'},
+    el('h4', r.name), el('p', timeText(r), {class:'meta'}),
+    el('div', null, {class:'acts'},
+      button('See recipe', {id:'s-' + r.id, class:'btn plain', 'aria-label':'See recipe: ' + r.name}, () => openRecipe(r)),
+      button(pickLabel(r), {id:'p-' + r.id, class:'btn' + (state.picks[r.id] ? ' on' : ''), 'aria-label':pickLabel(r).replace(' ✓', '') + ': ' + r.name + (state.picks[r.id] ? '. Press to take it off.' : '')}, () => togglePick(r)))));
+}
+// One drop-down for a type. Its cards are only drawn while it's open.
+function typeBox(type, list, searching) {
+  const open = searching ? !shut.has(type) : opened.has(type), picked = list.filter(r => state.picks[r.id]).length;
+  const b = button(null, {id:'ty-' + type, class:'drop', 'aria-expanded':open, 'aria-controls':'in-' + type}, () => {
+    const set = searching ? shut : opened;
+    if (set.has(type)) set.delete(type); else set.add(type);
+    render();
+  });
+  b.append(el('span', null, {}, el('b', TYPES[type]), el('span', ' ' + list.length + (list.length === 1 ? ' recipe' : ' recipes') + (picked ? ' · ' + picked + ' on your list' : ''), {class:'meta'})), chevron());
+  return el('div', null, {class:'type'}, el('h3', null, {}, b), el('ul', null, {class:'grid', id:'in-' + type, ...(open ? {} : {hidden:''})}, ...(open ? list.map(recipeCard) : [])));
+}
 function renderRecipes() {
+  const on = state.filters.map(f => FILTERS[f][0]), words = $('find').value;
+  $('flt').replaceChildren(el('span', on.length ? 'Filters: ' + on.join(', ') : 'Filters'), chevron());
+  $('flt').setAttribute('aria-expanded', showFilters);
+  $('chips').hidden = !showFilters;
   $('chips').replaceChildren(...Object.entries(FILTERS).map(([id, [name]]) =>
     button(name, {id:'f-' + id, 'aria-pressed':state.filters.includes(id)}, () => change(() => {
       state.filters = state.filters.includes(id) ? state.filters.filter(f => f !== id) : [...state.filters, id];
     }, '', false, false))));
-  const show = [...state.own, ...RECIPES].filter(r => matches(r, state.filters));
-  $('count').textContent = show.length ? show.length + (show.length === 1 ? ' recipe' : ' recipes') : 'Nothing fits all of those. Try turning one off.';
-  $('grid').replaceChildren(...show.map(r => el('li', null, {}, bowl(artOf(r), r.id), el('div', null, {class:'body'},
-    el('h3', r.name), el('p', timeText(r) + (r.own ? ' · yours' : ''), {class:'meta'}),
-    el('div', null, {class:'acts'},
-      button('See recipe', {id:'s-' + r.id, class:'btn plain', 'aria-label':'See recipe: ' + r.name}, () => openRecipe(r)),
-      button(pickLabel(r), {id:'p-' + r.id, class:'btn' + (state.picks[r.id] ? ' on' : ''), 'aria-label':pickLabel(r).replace(' ✓', '') + ': ' + r.name + (state.picks[r.id] ? '. Press to take it off.' : '')}, () => togglePick(r)))))));
+  const show = everyRecipe().filter(r => matches(r, state.filters) && finds(r, words));
+  $('count').textContent = show.length ? show.length + (show.length === 1 ? ' recipe' : ' recipes') + (words.trim() || on.length ? ' found' : '') : 'Nothing fits. Try another word or fewer filters.';
+  $('grid').replaceChildren(...Object.keys(TYPES).map(t => [t, show.filter(r => typeOf(r) === t)]).filter(x => x[1].length).map(([t, list]) => typeBox(t, list, !!plainWords(words).length)));
 }
 
 function costText(r) {
@@ -809,7 +1001,7 @@ function openRecipe(r) {
   const d = $('dlg'), has = r.own ? [] : [...contains(r)].filter(a => a !== 'meat'), cost = costText(r);
   const pick = button(pickLabel(r), {class:'btn' + (state.picks[r.id] ? ' on' : '')}, () => { togglePick(r); d.close(); });
   const about = r.own ? (r.tags.length ? 'You tagged it: ' + r.tags.map(t => FILTERS[t][0].toLowerCase()).join(', ') + '.' : '')
-    : has.length ? 'Contains ' + has.join(', ') + '.' : 'No milk, egg, wheat, soy, peanuts or fish in the main ingredients. Brands differ, so check your labels.';
+    : has.length ? 'Contains ' + has.join(', ') + '.' : 'No milk, egg, wheat, soy, peanuts, fish or shellfish in the main ingredients. Brands differ, so check your labels.';
   d.replaceChildren(bowl(artOf(r), r.id), el('div', null, {class:'in'},
     el('h2', r.name, {id:'dh', tabindex:'-1'}),
     el('p', timeText(r) + (r.own ? '' : ' · about ' + Math.round(protein(r) / 5) * 5 + ' g protein each'), {class:'meta'}),
@@ -869,6 +1061,7 @@ function openForm(r) {
     const id = r ? r.id : newId('r-'), got = formToRecipe(f, id);
     if (got.field) { box[got.field].setAttribute('aria-invalid', 'true'); err[got.field].textContent = got.message; box[got.field].focus(); return; }
     d.close();
+    opened.add('own'); shut.delete('own');
     change(() => { state.own = r ? state.own.map(o => o.id === id ? got.recipe : o) : [got.recipe, ...state.own]; delete state.forms[slot]; }, got.recipe.name + ' saved.');
     if ($('s-' + id)) $('s-' + id).focus();
   });
@@ -1197,6 +1390,8 @@ function resetClear() { clearTimeout(confirmTimer); $('clear').textContent = 'St
 
 // ---- events ----
 $('addOwn').addEventListener('click', () => openForm(null));
+$('flt').addEventListener('click', () => { showFilters = !showFilters; renderRecipes(); });
+$('find').addEventListener('input', () => { shut.clear(); renderRecipes(); });
 for (const id of ['openBk', 'warnBk', 'nudgeGo']) $(id).addEventListener('click', openBackups);
 $('nudgeLater').addEventListener('click', () => { setMeta(snooze(meta, localDay())); $('main').focus({preventScroll:true}); });
 $('openAbout').addEventListener('click', openAbout);
@@ -1275,8 +1470,12 @@ const closeDialog = () => { if ($('dlg').open) $('dlg').close(); };
 const practice = () => Object.keys(localStorage).filter(k => k.startsWith(KEY));
 const others = () => JSON.stringify(Object.keys(localStorage).filter(k => !k.startsWith(KEY)).sort().map(k => [k, localStorage.getItem(k)]));
 // What closing and opening the app does.
-function reopen() { closeDialog(); state = fresh(); copyDay = ''; load(); keepCopy(); showHold(); $('addInput').value = state.draft; render(); showNudge(); }
+function reopen() { closeDialog(); state = fresh(); copyDay = ''; opened.clear(); shut.clear(); showFilters = false; $('find').value = ''; load(); keepCopy(); showHold(); $('addInput').value = state.draft; render(); showNudge(); }
 function wipe() { for (const k of practice()) localStorage.removeItem(k); reopen(); go('recipes'); }
+// Opens a recipe's drop-down first if it's closed, the way a person would.
+function find(id) { const box = $('ty-' + typeOf(everyRecipe().find(r => r.id === id))); if (box.getAttribute('aria-expanded') === 'false') tap(box); }
+const pick = id => { find(id); tap('p-' + id); }, see = id => { find(id); tap('s-' + id); };
+const cards = () => document.querySelectorAll('#grid li').length;
 const all = () => JSON.stringify(copyState());
 const onList = () => Object.fromEntries([...document.querySelectorAll('#aisles .items li')].map(li => [li.querySelector('.nm').textContent, li.querySelector('.q').textContent]));
 function fillUp() {
@@ -1295,7 +1494,8 @@ const STEPS = [
 ['Opening the app for the first time', () => {
   wipe();
   same('starts empty', all(), JSON.stringify(fresh()));
-  same('every built-in recipe shows', document.querySelectorAll('#grid li').length, 12);
+  same('every type shows, all closed', [...document.querySelectorAll('#grid h3 button')].map(b => b.id.slice(3) + ' ' + b.getAttribute('aria-expanded')), ['breakfast', 'soup', 'pasta', 'rice', 'wraps', 'oven', 'island'].map(t => t + ' false'));
+  same('and no recipes until one is opened', cards(), 0); ok('it says how many there are', say('count') === '50 recipes', say('count'));
   ok('no reminder or install card yet', $('nudge').hidden && $('inst').hidden);
   ok('no warning about saving', $('saveWarn').hidden);
   tap('t-list'); ok('an empty list says so', say('list').includes('Nothing here yet'));
@@ -1303,17 +1503,34 @@ const STEPS = [
 }],
 ['Filters', () => {
   wipe();
+  ok('the filters start tucked away', $('chips').hidden); tap('flt'); ok('one tap shows them', !$('chips').hidden);
   // Counted by hand from the recipes, not from the app's own tags.
-  for (const [f, n] of Object.entries({veg:6, dairy:8, gluten:6, nuts:10})) {
-    tap('f-' + f); same(f + ' filter', document.querySelectorAll('#grid li').length, n);
-    tap('f-' + f); same(f + ' filter off again', document.querySelectorAll('#grid li').length, 12);
+  for (const [f, n] of Object.entries({veg:23, dairy:23, gluten:20, nuts:48})) {
+    tap('f-' + f); same(f + ' filter', say('count'), n + ' recipes found');
+    tap('f-' + f); same(f + ' filter off again', say('count'), '50 recipes');
   }
+  tap('f-veg'); tap('flt'); ok('a filter that’s on still says so when they’re tucked away', $('chips').hidden && say('flt') === 'Filters: Vegetarian', say('flt'));
+}],
+['Drop-downs and search', () => {
+  wipe();
+  let shownNow = 0;
+  for (const [t, n] of Object.entries({breakfast:7, soup:7, pasta:7, rice:7, wraps:7, oven:7, island:8})) {
+    tap('ty-' + t); same(t + ' opens', [$('ty-' + t).getAttribute('aria-expanded'), document.querySelectorAll('#in-' + t + ' li').length], ['true', n]);
+    ok(t + ': the button is still the one in use', document.activeElement !== document.body || !document.hasFocus()); shownNow += n; same(t + ': the others stay as they were', cards(), shownNow);
+  }
+  tap('ty-soup'); same('a second tap closes it', [$('ty-soup').getAttribute('aria-expanded'), cards()], ['false', 43]);
+  wipe(); pick('loco-moco'); ok('it says what’s on your list', say('ty-island').includes('8 recipes · 1 on your list'), say('ty-island'));
+  tap('ty-island'); ok('even when closed', say('ty-island').includes('1 on your list'));
+  type('find', 'tofu'); same('a search opens what it finds', [say('count'), cards(), !!$('s-tofu-stir-fry')], ['1 recipe found', 1, true]);
+  tap('ty-rice'); same('you can close it', cards(), 0); type('find', 'chicken'); ok('a new search opens them again', cards() > 5);
+  type('find', 'zzzz'); ok('nothing found says so', say('count').startsWith('Nothing fits') && !document.querySelector('#grid h3'));
+  type('find', ''); same('clearing the search puts it back', [say('count'), cards()], ['50 recipes', 0]);
 }],
 ['Recipes and the shopping list', () => {
   wipe();
-  tap('p-bean-tacos'); tap('t-list');
+  pick('bean-tacos'); tap('t-list');
   same('black bean tacos, worked out by hand', onList(), {'Yellow onion':'1', 'Lime':'1', 'Green cabbage':'¼ head', 'Shredded cheddar':'1 cup', 'Black beans':'2 cans (15 oz each)', 'Salsa':'½ cup', 'Small corn tortillas':'8', 'Cooking oil':'1 tbsp', 'Chili powder':'½ tbsp', 'Ground cumin':'1 tsp'});
-  tap('t-recipes'); tap('p-turkey-chili'); tap('t-list');
+  tap('t-recipes'); pick('turkey-chili'); tap('t-list');
   const two = onList();
   same('two recipes join into one line each', [two['Yellow onion'], two['Chili powder'], two['Ground cumin'], two['Cooking oil'], two['Kidney beans']], ['2', '2 ½ tbsp', '2 tsp', '2 tbsp', '2 cans (15 oz each)']);
   tap('k-onion'); ok('an item checks off', $('k-onion').checked && say('prog').startsWith('1 of '));
@@ -1341,20 +1558,20 @@ const STEPS = [
 ['Your own recipes', () => {
   wipe();
   tap('addOwn'); tap('saveOwn'); ok('it asks for a name', say('re-name').includes('name'));
-  type('rf-name', 'Test stew'); type('rf-items', '2 onions\n1 can black beans\n3 cups flour');
-  reopen(); tap('addOwn'); same('a half-typed recipe is kept', [$('rf-name').value, $('rf-items').value], ['Test stew', '2 onions\n1 can black beans\n3 cups flour']);
+  type('rf-name', 'Test stew'); type('rf-items', '2 onions\n1 can black beans\n3 cups quinoa');
+  reopen(); tap('addOwn'); same('a half-typed recipe is kept', [$('rf-name').value, $('rf-items').value], ['Test stew', '2 onions\n1 can black beans\n3 cups quinoa']);
   tap('saveOwn'); ok('it saves', state.own.length === 1 && !$('dlg').open);
   const id = state.own[0].id;
-  tap('p-' + id); tap('p-bean-tacos'); tap('t-list');
-  const got = onList(); same('it joins the same list', [got['Yellow onion'], got['Black beans'], got.Flour], ['3', '3 cans (15 oz each)', '3 cups']);
-  tap('t-recipes'); tap('s-' + id); tap('editOwn'); type('rf-name', 'Better stew'); tap('saveOwn');
+  tap('p-' + id); pick('bean-tacos'); tap('t-list');
+  const got = onList(); same('it joins the same list', [got['Yellow onion'], got['Black beans'], got.Quinoa], ['3', '3 cans (15 oz each)', '3 cups']);
+  tap('t-recipes'); ok('it’s open under Your recipes', !!document.querySelector('#in-own #s-' + id)); tap('s-' + id); tap('editOwn'); type('rf-name', 'Better stew'); tap('saveOwn');
   same('editing keeps it the same recipe', [state.own[0].name, state.own[0].id === id, state.own.length], ['Better stew', true, 1]);
   tap('s-' + id); tap('delOwn'); ok('deleting needs a second tap', state.own.length === 1);
   tap('delOwn'); ok('then it’s gone', !state.own.length && !state.picks[id]);
   tap(document.querySelector('#toast button')); ok('Undo brings it back', state.own.length === 1 && state.picks[id] === 1);
 }],
 ['Prices and totals', () => {
-  wipe(); tap('p-bean-tacos'); tap('t-prices');
+  wipe(); pick('bean-tacos'); tap('t-prices');
   type(labelled('Walmart price for Black beans'), '0.99');
   ok('2 cans at $0.99 is $1.98', say('ptotals').includes('$1.98'), say('ptotals'));
   type(labelled('Walmart price for Shredded cheddar'), '$2.5'); type(labelled('Target price for Black beans'), '1.09');
@@ -1370,7 +1587,7 @@ const STEPS = [
   same('prices stay exact to the cent', bad, 0);
 }],
 ['Store links', () => {
-  wipe(); tap('p-bean-tacos'); tap('t-list');
+  wipe(); pick('bean-tacos'); tap('t-list');
   const links = [...document.querySelectorAll('#aisles .shops a')], at = links.map(a => new URL(a.href));
   same('two for every item', links.length, 20);
   ok('they only go to the two stores', at.every((u, i) => u.protocol === 'https:' && u.host === (i % 2 ? 'www.target.com' : 'www.walmart.com')));
@@ -1434,11 +1651,11 @@ const STEPS = [
   wipe(); state.picks = {'bean-tacos':1}; save();
   const today = localDay(), old = n => ({d:dayPlus(today, -n), data:JSON.parse(JSON.stringify({...fresh(), picks:{'lentil-soup':n}}))});
   localStorage.setItem(COPIES, JSON.stringify([old(1), old(2), old(5)])); copyDay = '';
-  tap('p-turkey-chili');
+  pick('turkey-chili');
   const kept = readCopies(localStorage.getItem(COPIES));
   same('one copy a day, and only 3', kept.map(c => c.d), [today, dayPlus(today, -1), dayPlus(today, -2)]);
   same('today’s copy is from before the change', kept[0].data.picks, {'bean-tacos':1});
-  tap('p-tuna-pasta'); same('and stays that way', readCopies(localStorage.getItem(COPIES))[0].data.picks, {'bean-tacos':1});
+  pick('tuna-pasta'); same('and stays that way', readCopies(localStorage.getItem(COPIES))[0].data.picks, {'bean-tacos':1});
   tap('openBk'); tap('bk-day-0'); same('going back needs a second tap', Object.keys(state.picks).length, 3);
   tap('bk-day-0'); same('then you’re back to how today started', state.picks, {'bean-tacos':1});
   tap('openBk'); tap('bk-day-2'); tap('bk-day-2'); same('an older day works too', state.picks, {'lentil-soup':2});
@@ -1447,7 +1664,7 @@ const STEPS = [
   wipe(); const today = localDay(), ago = n => new Date(new Date().setHours(12, 0, 0, 0) - n * 864e5).toISOString();
   const kind = (m, day = today) => reminder({at:'', n:0, first:'', later:'', ...m}, day);
   same('timing', [kind({n:4, first:today}), kind({n:5, first:today}), kind({at:ago(8), n:9}), kind({at:ago(8), n:10}), kind({at:ago(1), n:30}), kind({at:ago(32), n:1}), kind({at:ago(60), n:0})], ['', 'first', '', 'due', 'due', 'overdue', '']);
-  tap('p-bean-tacos'); setMeta({at:'', n:5, first:today, later:''}); tap('t-list');
+  pick('bean-tacos'); setMeta({at:'', n:5, first:today, later:''}); tap('t-list');
   ok('the reminder shows', !$('nudge').hidden); tap('nudgeLater');
   ok('Later puts it away for 3 days', $('nudge').hidden && meta.later === dayPlus(today, 3) && !kind({...meta, at:''}, dayPlus(today, 2)));
 }],
@@ -1479,7 +1696,7 @@ const STEPS = [
   type('addInput', nasty); tap('t-list'); tap(document.querySelector('#addForm button'));
   ok('in the list', nasty in onList());
   replaceAll(readBackup(JSON.stringify({app:'pot-and-penny', v:2, picks:{'r-x':1}, own:[{id:'r-x', name:nasty, serves:2, items:[nasty], steps:[nasty]}]})).state, meta, 'ok');
-  tap('t-recipes'); tap('s-r-x'); same('in a recipe from a backup', say('dh'), nasty);
+  tap('t-recipes'); see('r-x'); same('in a recipe from a backup', say('dh'), nasty);
   ok('it never turns into code', !document.querySelector('#main img, #dlg img') && !('stRan' in window));
 }],
 ['Fits this screen', () => {
@@ -1499,9 +1716,9 @@ const STEPS = [
   const clear = (scroller, bar) => parseFloat(getComputedStyle(scroller).scrollPaddingBottom) >= bar.getBoundingClientRect().height;
   ok('the bottom bar can’t cover the button in use', clear(document.documentElement, document.querySelector('nav')));
   tap(labelled('Size of the pack you buy')); look('Pack size'); closeDialog();
-  tap('t-recipes');
-  tap('s-bean-tacos'); look('A recipe'); closeDialog();
-  tap('s-r-test'); look('Your recipe'); tap('editOwn'); look('The recipe form'); closeDialog();
+  tap('t-recipes'); tap('flt'); for (const t of ['own', 'wraps', 'island']) if ($('ty-' + t).getAttribute('aria-expanded') === 'false') tap('ty-' + t); look('Open drop-downs');
+  see('bean-tacos'); look('A recipe'); closeDialog();
+  see('r-test'); look('Your recipe'); tap('editOwn'); look('The recipe form'); closeDialog();
   tap('openBk'); look('Backups'); ok('the Close button can’t cover the button in use', clear($('dlg'), document.querySelector('#dlg .row'))); closeDialog();
   tap('openAbout'); look('About'); ok('About shows this version', say('ab-ver') === 'Version ' + APP_VERSION); closeDialog();
 }],

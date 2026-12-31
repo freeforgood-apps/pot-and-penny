@@ -12,7 +12,9 @@ Anyone standing in the kitchen wondering what's for dinner, with a budget to kee
 
 ## What's inside
 
-- **12 built-in recipes:** mostly simple dinners, each serving 4, with short steps.
+- **50 built-in recipes:** cheap, simple meals, each serving 4, with short steps.
+- **A drop-down for each type:** breakfast, soups and stews, pasta and noodles, rice and bowls, tacos and wraps, oven and tray meals, and island plates.
+- **Search:** find a recipe by its name, type or any ingredient.
 - **Diet filters:** vegetarian, no dairy, no wheat or oats, no peanuts, high protein, and 30 minutes or less.
 - **One shopping list:** every recipe you pick adds up into one list, grouped by aisle. Make more or less of a recipe, check things off, and add your own extras.
 - **Store links:** every item opens a search on Walmart's or Target's own website.
@@ -35,6 +37,7 @@ Results are tied to the version and date they were run. When the app changes, th
 
 | Version | Date | Browser and device | Result |
 |---|---|---|---|
+| 1.1.0 | Dec 31, 2026 | Headless Chrome on Linux, 3 sizes | ✓ Passed, 174 automated checks |
 | 1.0.1 | Dec 31, 2026 | Safari 27.4 on a real iPhone, on the live site, in dark mode | ✓ Passed, 136 automated checks |
 | 1.0.1 | Dec 31, 2026 | Headless Chrome on Linux, 3 sizes | ✓ Passed, 136 automated checks |
 | 1.0.0 | Dec 30, 2026 | Safari 27.4 on a real iPhone, on the live site, in dark mode | ✓ Passed, 136 automated checks |
@@ -45,7 +48,7 @@ Results are tied to the version and date they were run. When the app changes, th
 
 The iPhone run was in a Safari tab. The Home Screen app hasn’t been tested on a real iPhone yet.
 
-**What the automated checks cover:** the first open, diet filters, picking recipes, the shopping list and its math (done a second way), your own recipes, prices and totals, store links, saving and damaged data, backup files and codes, old backups, automatic copies, backup reminders, 94 tricky dates, typed text staying text, whether every screen fits and is easy to tap, the privacy lock, and offline use.
+**What the automated checks cover:** the first open, diet filters, the drop-downs and search, picking recipes, the shopping list and its math (done a second way), your own recipes, prices and totals, store links, saving and damaged data, backup files and codes, old backups, automatic copies, backup reminders, 94 tricky dates, typed text staying text, whether every screen fits and is easy to tap, the privacy lock, and offline use.
 
 Chrome's engine also powers Microsoft Edge, Chromebooks, Android phones, Samsung Internet, Brave and Opera. Safari's engine powers Safari and nearly every other browser on iPhone and iPad.
 

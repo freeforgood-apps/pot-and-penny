@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.0 (2026-12-31)
+- A much shorter home page: each type of recipe has its own drop-down, and all of them start closed.
+- 38 new recipes, for 50 in all: breakfasts, soups, pasta, rice, tacos and wraps, oven meals, and island plates like loco moco and shoyu chicken.
+- Search by a recipe's name, type or any ingredient.
+- The filters are tucked behind one button, which says which ones are on.
+- Your own recipes have their own drop-down at the top. Things you type, like butter or shrimp, now join the same line as the built-in recipes, and any price you saved for them comes along.
+- Tested: 31 logic tests, in 7 time zones; the toolkit's release check (the self-test's 174 checks in headless Chrome at 3 sizes, the accessibility checker at 4 sizes in light and dark, the privacy lock, versions and security patterns); the accessibility checker on 5 more screens that take several taps; 5 bugs planted on purpose were caught, one only after a missing check was added; saved data from 1.0.1 opened with nothing lost; every keyboard stop on the home page stays in view; no sideways scrolling at 320 px with wide text spacing. The recipes were checked against their ingredient lists and safe cooking temperatures, but nobody has cooked the new ones from the app yet. Not tested on a real iPhone yet.
+
 ## 1.0.1 (2026-12-31)
 - Accessibility: on very narrow screens, a recipe's buttons get taller once it's on your list. The dialog now leaves a little more room for them when you move around with a keyboard.
 - Tested: 27 logic tests, in 7 time zones; the toolkit's release check (the self-test's 136 checks in headless Chrome at 3 sizes, the accessibility checker at 4 sizes in light and dark, the privacy lock, versions and security patterns); the accessibility checker on 3 more screens that take several taps; the recipe dialog's button row measured at 320, 390 and 1280 px wide, before and after adding the recipe (85 px at its tallest, 92 px of room). On the live site, the self-test's 136 checks passed in Safari 27.4 on a real iPhone.

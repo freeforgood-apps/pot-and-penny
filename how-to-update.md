@@ -16,7 +16,18 @@ git clone -q --depth 1 https://github.com/freeforgood-apps/toolkit /tmp/toolkit
 | The app | `index.html` | |
 | What the self-test checks | `selftest-parts.txt` (not `.html`, so it's never treated as a web page) | `selftest.html` (built by `rebuild.py`) |
 | Offline use | `sw.js` | the version in its `CACHE` line (set by `rebuild.py`) |
+| The recipes | `RECIPES` in `index.html` (see Adding a recipe below) | a recipe's `id` once it's live |
 | The math and reading of typed text | `index.html`, then its tests in `logic.test.mjs` | |
+
+## Adding a recipe
+
+`RECIPES` in `index.html` is the recipe database. Copy a recipe close to yours and change:
+- `id`: new and never used before. Saved lists and backups point to it, so it never changes later.
+- `type`: one of `TYPES`. A new type needs a line there too.
+- `need`: amounts in quarters (4 = 1 cup, 1 can or 1 tsp), using names from `ITEMS`. A new item goes in `ITEMS` and `ADDED`, in `PACKS` if one pack isn't one unit, and in `PROTEIN` if it has much.
+- `steps`: in our own words, naming every ingredient, with the safe temperature for meat, chicken and fish.
+
+Then add it to the hand-made diet lists and the counts in `logic.test.mjs` and `selftest-parts.txt`, and to the count in the README and the page's `claude:search` line.
 
 ## After any edit
 
@@ -32,7 +43,7 @@ git clone -q --depth 1 https://github.com/freeforgood-apps/toolkit /tmp/toolkit
 4. Run the release check. Every line has to pass, and every REVIEW lead gets a look:
 
    ```
-   bash /tmp/toolkit/release-check.sh . selftest.html --click '#openBk' --click '#openAbout' --click '#addOwn' --click '#s-bean-tacos'
+   bash /tmp/toolkit/release-check.sh . selftest.html --click '#openBk' --click '#openAbout' --click '#addOwn' --click '#flt' --click '#ty-island'
    ```
 
    Leads that are always there and fine: `sw.js` loading the app's own files and clearing its own old caches, copying to the clipboard on a tap, the self-test's one blocked request (it proves the privacy lock works), and `logic.test.mjs` reading the app's functions.
@@ -41,9 +52,10 @@ git clone -q --depth 1 https://github.com/freeforgood-apps/toolkit /tmp/toolkit
    ```
    PICK='#p-bean-tacos:not(.on), #t-recipes'
    A11Y="node /tmp/toolkit/a11y-check.mjs"
-   $A11Y --click "$PICK" --click '#t-list' http://127.0.0.1:8770/index.html
-   $A11Y --click "$PICK" --click '#t-prices' http://127.0.0.1:8770/index.html
-   $A11Y --click "$PICK" --click '#t-prices' --click '[id^=ps-]' http://127.0.0.1:8770/index.html
+   $A11Y --click '#ty-wraps' --click '#s-bean-tacos' http://127.0.0.1:8770/index.html
+   $A11Y --click '#ty-wraps' --click "$PICK" --click '#t-list' http://127.0.0.1:8770/index.html
+   $A11Y --click '#ty-wraps' --click "$PICK" --click '#t-prices' http://127.0.0.1:8770/index.html
+   $A11Y --click '#ty-wraps' --click "$PICK" --click '#t-prices' --click '[id^=ps-]' http://127.0.0.1:8770/index.html
    ```
 
    The checker keeps its storage between passes, so a plain `#p-bean-tacos` would take the recipe off again every second time and check an empty list.
