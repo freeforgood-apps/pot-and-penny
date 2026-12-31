@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.0 (2026-12-30, not released)
+- New self-test page: one button runs the whole app by itself and shows a Passed or Failed report you can copy or email. Open it from About. It uses its own practice storage, so your recipes, list, prices and backups aren't touched.
+- The self-test works with no internet too, once the app has been opened online.
+- For whoever works on the app: `rebuild.py` sets the version, refreshes the privacy lock and builds the self-test; `how-to-update.md` has the steps; new versions get tagged on GitHub automatically; and the README is complete.
+- Tested: 27 logic tests, in 7 time zones; the self-test's 134 checks in headless Chrome at 3 sizes and in 7 time zones, and on WebKitGTK 2.52 (Safari's engine family, on Linux) at 2 sizes; 20 bugs planted on purpose were all caught, two only after the self-test was sharpened; 15 checks that it leaves real data alone, copies and emails its report, survives being closed halfway, works offline and works right after updating from 0.4.0; the toolkit's release check; accessibility checker clean on the self-test before and after a run, and on 8 screens and dialogs, at 4 sizes in light and dark. Not tested on a real iPhone.
+
 ## 0.4.0 (2026-12-30, not released)
 - Works with no internet once you've opened it online. On a stuck connection it stops waiting after 4 seconds and opens the saved app.
 - Add it to your Home Screen or install it: its own icon, full screen, and steps that fit your device. On iPhone, the steps include bringing your things over with a backup code.

@@ -4,8 +4,9 @@
 A free web app (project type 1) for picking recipes and getting one shopping list. Everything stays on the device.
 
 - **Repo and web folder:** `pot-and-penny` · **Storage key:** `pot-and-penny-v1` · **Cache prefix:** `pot-and-penny-` · **Backup code prefix:** `POTPENNY1:`. Never rename these, or people lose their data. Also stored: `-copies` (daily copies), `-backup` (when the last backup was, changes since), `-damaged` (set-aside data) and `-install` (said no thanks to the install card), each after the storage key.
-- The whole app is `index.html`, with the font built in. Run the toolkit's `lock.py index.html` after every script edit.
-- `sw.js` keeps the app working offline. Its `VERSION` always equals `APP_VERSION` (a test checks), and every new file the app needs goes in its `FILES`.
+- The whole app is `index.html`, with the font built in. Run `python3 -I rebuild.py` after every edit (`how-to-update.md` has all the steps).
+- `sw.js` keeps the app working offline. The version in its `CACHE` line always equals `APP_VERSION` (`rebuild.py` sets both, a test checks), and every new file the app needs goes in its `FILES`.
+- `selftest.html` is built by `rebuild.py` from `index.html` and `selftest-parts.txt`. Never edit it by hand. Its practice storage key is `pot-and-penny-selftest-v1`.
 - The PNG icons are drawn from `icon.svg`.
 - Tests: `node --test logic.test.mjs`
 
@@ -31,13 +32,22 @@ A free web app (project type 1) for picking recipes and getting one shopping lis
 - **One card at a time,** and a backup reminder beats the install card. The install card waits until something is saved, and only appears when the app opens or a tab changes.
 - **On an empty iPhone Home Screen app,** the card offers to paste a backup code, because Safari's data doesn't come along.
 - **The iPhone status bar keeps its normal style,** so the clock stays readable when the page scrolls.
+- **The self-test runs the real app, not a copy of its logic.** Its script comes after the app's own and taps the real buttons, so it can't drift from the app. Stand-ins cover the share sheet, downloads and clipboard, so it never changes the person's clipboard or saves a file.
+- **The self-test's last step compares everything else on the device before and after,** and fails if anything changed.
+- **`APP_VERSION` and `CACHE` use double quotes** because the toolkit's release check and the tag workflow look for them that way.
+- **The self-test has no install tags,** so nobody adds it to their Home Screen by mistake, and it has a link back, since a Home Screen app has no back button.
 - **Look** (approved in the plan): cream, deep green, tomato red, Figtree font, light and dark. This is now the shared look for new freeforgood-apps apps.
 
 ## Where things stand
-Version 0.4.0. Stages 1 to 4 work: recipes, list, store links, your own recipes, typed prices with totals, backups with restore, daily copies and reminders, and install, offline and the About screen. Not tested on a real iPhone; the share sheet and the Home Screen app there are the main unknowns. The private preview page has 0.4.0 too, without install or offline.
+Version 0.5.0, not released. Everything planned for the first release is built: recipes, list, store links, your own recipes, typed prices with totals, backups with restore, daily copies and reminders, install, offline, About, the self-test, `rebuild.py`, the tag workflow, `how-to-update.md` and the full README. It passes in headless Chrome and on WebKitGTK (Safari's engine family, on Linux). Not tested on a real iPhone; the share sheet and the Home Screen app there are the main unknowns. The private preview page still has 0.4.0.
 
 ## Next up
-1. Self-test page (add its link to About, and let `sw.js` keep it offline), `rebuild.py`, `how-to-update.md`, the tag workflow, full README, change "Preview" to "Version" in the footer, then the first release. The repo goes public only after the owner says yes.
+1. The first release:
+   - Change "Preview" to "Version" in the footer, and take the "Not live yet" line out of the README.
+   - The full release path in `how-to-update.md`, with the full security and accessibility checks.
+   - The repo goes public only after the owner says yes. Then turn on Pages and the security settings below.
+   - The owner runs the self-test on a real iPhone, on the live site.
+2. After that release: offer to add `rebuild.py`, `sw.js` and the self-test to the toolkit as templates.
 
 **Security settings to turn on the day the repo goes public** (GitHub's free plan doesn't offer them on a private repo, or they only matter once it's public):
 - A ruleset on `main` that blocks deleting it and force pushes
@@ -49,6 +59,8 @@ Version 0.4.0. Stages 1 to 4 work: recipes, list, store links, your own recipes,
 Already on (checked 2026-12-30): dependency graph, Dependabot, vulnerability and malware alerts, security updates. Actions are limited to GitHub's own and this org's, must be pinned to a full commit, and get read-only access.
 
 **Done when:**
+- You can open the self-test from About, tap one button, and get a clear PASSED or FAILED report you can copy or email. *(Checked in headless Chrome; the report also came out right on WebKitGTK.)*
+- Running it never touches your real recipes, list, prices or backups. *(Checked in headless Chrome.)*
 - You can pick a recipe, tap once, and get a checklist, then open any ingredient at either store. *(Built; the Walmart link still needs a real tap.)*
 - Your recipes, prices and checkmarks are still there after you close it, even offline. *(Checked in headless Chrome.)*
 - You can add it to your Home Screen from the steps in About, and open it with no internet. *(Offline checked in headless Chrome; adding it needs the live site.)*

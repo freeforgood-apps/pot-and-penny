@@ -1,0 +1,362 @@
+<!-- The self-test's own parts. rebuild.py joins these with index.html to make selftest.html. Edit here, never in selftest.html. -->
+<!-- part: head -->
+<meta name="robots" content="noindex">
+<style>
+body:not(.st-on)>header,body:not(.st-on)>#main,body:not(.st-on)>nav,body:not(.st-on)>#toast{display:none}
+#st{padding-top:calc(22px + env(safe-area-inset-top,0px));padding-bottom:22px;display:grid;gap:14px;justify-items:start}
+#st h1{font-size:2rem;font-weight:800;line-height:1.1;letter-spacing:-.02em}
+#st p{max-width:62ch}
+#st-now{font-weight:700}
+#st-now:empty{display:none}
+#st .go{display:flex;flex-wrap:wrap;gap:10px}
+#st a{display:inline-flex;align-items:center;min-height:44px;color:var(--ink);font-weight:650}
+#st a.btn{color:var(--ink);text-decoration:none}
+#st-out{display:grid;gap:10px;width:100%}
+#st-out label{font-weight:700}
+#st-sum{width:100%;height:320px;font:16px/1.45 ui-monospace,Menlo,Consolas,monospace;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:12px}
+</style>
+<!-- part: panel -->
+<main id="st" class="wrap">
+  <h1>Pot &amp; Penny self-test</h1>
+  <p>This runs the whole app by itself to check that everything works on your device. It takes less than a minute, and the screen will flicker while it works. Keep this page open until it’s done.</p>
+  <p>It uses its own practice storage, so your real recipes, list, prices and backups aren’t touched.</p>
+  <div class="go"><button class="btn" id="st-go" type="button">Run self-test</button><a href="./" id="st-back">Back to Pot &amp; Penny</a></div>
+  <p id="st-now" role="status"></p>
+  <div id="st-out" hidden>
+    <label for="st-sum">Report</label>
+    <textarea id="st-sum" readonly spellcheck="false"></textarea>
+    <p>The report has the test results, your browser’s name and your screen size. It has nothing you’ve typed into the app. It’s only sent if you send it.</p>
+    <div class="go"><button class="btn plain" id="st-copy" type="button">Copy the report</button><a class="btn plain" id="st-mail" href="./">Email the report</a></div>
+  </div>
+</main>
+<!-- part: script -->
+<script>
+// ---- self-test ----
+// Runs after the app's own script, on the app's real screens and functions, with KEY set to practice storage.
+(() => {
+const steps = [], errors = [];
+let now = null, running = false;
+const ok = (name, good, detail = '') => { now.n++; if (!good) now.bad.push(name + (detail === '' ? '' : ' (' + String(detail).slice(0, 160) + ')')); };
+const same = (name, got, want) => ok(name, JSON.stringify(got) === JSON.stringify(want), 'got ' + JSON.stringify(got) + ', wanted ' + JSON.stringify(want));
+const wait = ms => new Promise(done => setTimeout(done, ms));
+async function until(test, ms) { for (const end = Date.now() + ms; Date.now() < end; await wait(60)) if (await test()) return true; return !!(await test()); }
+
+// ---- tapping and typing like a person ----
+const shown = e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden'; };
+function tap(target) {
+  const e = typeof target === 'string' ? document.getElementById(target) : target;
+  if (!e) throw new Error('Nothing to tap: ' + target);
+  if (!shown(e)) throw new Error('Can’t see it to tap it: ' + (e.id || e.textContent));
+  e.click();
+}
+function type(target, text) {
+  const e = typeof target === 'string' ? document.getElementById(target) : target;
+  if (!e) throw new Error('Nowhere to type: ' + target);
+  e.focus(); e.value = text;
+  for (const kind of ['input', 'change']) e.dispatchEvent(new Event(kind, {bubbles:true}));
+  e.blur();
+}
+const say = id => (document.getElementById(id) || {textContent:''}).textContent;
+const labelled = start => [...document.querySelectorAll('#main [aria-label], #dlg [aria-label]')].find(e => e.getAttribute('aria-label').startsWith(start));
+const closeDialog = () => { if ($('dlg').open) $('dlg').close(); };
+const practice = () => Object.keys(localStorage).filter(k => k.startsWith(KEY));
+const others = () => JSON.stringify(Object.keys(localStorage).filter(k => !k.startsWith(KEY)).sort().map(k => [k, localStorage.getItem(k)]));
+// What closing and opening the app does.
+function reopen() { closeDialog(); state = fresh(); copyDay = ''; load(); keepCopy(); showHold(); $('addInput').value = state.draft; render(); showNudge(); }
+function wipe() { for (const k of practice()) localStorage.removeItem(k); reopen(); go('recipes'); }
+const all = () => JSON.stringify(copyState());
+const onList = () => Object.fromEntries([...document.querySelectorAll('#aisles .items li')].map(li => [li.querySelector('.nm').textContent, li.querySelector('.q').textContent]));
+function fillUp() {
+  wipe();
+  state.own = [readOwn({id:'r-test', name:'Grandma’s jalapeño soup 🌶️', serves:6, mins:25, items:['2 cups rice', '1/3 cup milk', 'pinch of salt'], steps:['Stir it all.', 'Simmer.'], tags:['veg']})];
+  state.picks = {'bean-tacos':2, 'r-test':1};
+  state.custom = [{id:'c-test', name:'Paper towels'}];
+  state.checked = {onion:96};
+  state.prices = {blackbeans:{w:{c:99, d:localDay()}, t:{c:109, d:localDay()}}, onion:{t:{c:80, d:'2026-11-02'}, size:144}};
+  state.draft = 'half typed';
+  save(); render();
+}
+
+// ---- the steps ----
+const STEPS = [
+['Opening the app for the first time', () => {
+  wipe();
+  same('starts empty', all(), JSON.stringify(fresh()));
+  same('every built-in recipe shows', document.querySelectorAll('#grid li').length, 12);
+  ok('no reminder or install card yet', $('nudge').hidden && $('inst').hidden);
+  ok('no warning about saving', $('saveWarn').hidden);
+  tap('t-list'); ok('an empty list says so', say('list').includes('Nothing here yet'));
+  tap('t-prices'); ok('empty prices say so', say('prows').includes('Pick a recipe first'));
+}],
+['Filters', () => {
+  wipe();
+  // Counted by hand from the recipes, not from the app's own tags.
+  for (const [f, n] of Object.entries({veg:6, dairy:8, gluten:6, nuts:10})) {
+    tap('f-' + f); same(f + ' filter', document.querySelectorAll('#grid li').length, n);
+    tap('f-' + f); same(f + ' filter off again', document.querySelectorAll('#grid li').length, 12);
+  }
+}],
+['Recipes and the shopping list', () => {
+  wipe();
+  tap('p-bean-tacos'); tap('t-list');
+  same('black bean tacos, worked out by hand', onList(), {'Yellow onion':'1', 'Lime':'1', 'Green cabbage':'¼ head', 'Shredded cheddar':'1 cup', 'Black beans':'2 cans (15 oz each)', 'Salsa':'½ cup', 'Small corn tortillas':'8', 'Cooking oil':'1 tbsp', 'Chili powder':'½ tbsp', 'Ground cumin':'1 tsp'});
+  tap('t-recipes'); tap('p-turkey-chili'); tap('t-list');
+  const two = onList();
+  same('two recipes join into one line each', [two['Yellow onion'], two['Chili powder'], two['Ground cumin'], two['Cooking oil'], two['Kidney beans']], ['2', '2 ½ tbsp', '2 tsp', '2 tbsp', '2 cans (15 oz each)']);
+  tap('k-onion'); ok('an item checks off', $('k-onion').checked && say('prog').startsWith('1 of '));
+  tap('up-turkey-chili'); ok('it comes back when you need more', !$('k-onion').checked);
+  same('making more adds up', onList()['Yellow onion'], '3');
+  tap('dn-turkey-chili'); same('making less takes it away', onList()['Yellow onion'], '2');
+  tap('dn-turkey-chili'); ok('a recipe comes off the list', !state.picks['turkey-chili']);
+  tap(document.querySelector('#toast button')); ok('Undo brings it back', state.picks['turkey-chili'] === 1);
+  type('addInput', 'Paper towels'); tap(document.querySelector('#addForm button'));
+  same('your own item is added', onList()['Paper towels'], '');
+  tap(labelled('Remove Paper towels')); ok('and removed', !('Paper towels' in onList()));
+  tap('clear'); ok('clearing needs a second tap', Object.keys(state.picks).length === 2);
+  tap('clear'); ok('then the list is clear', !Object.keys(state.picks).length);
+}],
+['The list’s math, done a second way', () => {
+  let bad = '', n = 0;
+  for (const a of RECIPES) for (const b of RECIPES) if (a !== b) for (const [x, y] of [[1, 1], [3, 2], [5, 4]]) {
+    const got = new Map(buildList({[a.id]:x, [b.id]:y}, []).map(r => [r.key, r.q / 48]));
+    for (const k in ITEMS) { n++; if ((got.get(k) || 0) !== ((a.need[k] || 0) * x + (b.need[k] || 0) * y) / 4) bad = bad || a.id + ' + ' + b.id + ': ' + k; }
+  }
+  ok('every pair of recipes adds up', !bad && n > 10000, bad);
+  same('typed amounts', ['1 1/2 cups rice', '⅔ cup milk', '2 (15 oz) cans corn', '3 cloves garlic, minced', 'salt to taste'].map(t => { const p = parseLine(t); return [p.q / 48, p.unit, p.name]; }),
+    [[1.5, 'cup', 'Rice'], [32 / 48, 'cup', 'Milk'], [2, 'can', 'Corn'], [3, 'clove', 'Garlic, minced'], [0, '', 'Salt to taste']]);
+}],
+['Your own recipes', () => {
+  wipe();
+  tap('addOwn'); tap('saveOwn'); ok('it asks for a name', say('re-name').includes('name'));
+  type('rf-name', 'Test stew'); type('rf-items', '2 onions\n1 can black beans\n3 cups flour');
+  reopen(); tap('addOwn'); same('a half-typed recipe is kept', [$('rf-name').value, $('rf-items').value], ['Test stew', '2 onions\n1 can black beans\n3 cups flour']);
+  tap('saveOwn'); ok('it saves', state.own.length === 1 && !$('dlg').open);
+  const id = state.own[0].id;
+  tap('p-' + id); tap('p-bean-tacos'); tap('t-list');
+  const got = onList(); same('it joins the same list', [got['Yellow onion'], got['Black beans'], got.Flour], ['3', '3 cans (15 oz each)', '3 cups']);
+  tap('t-recipes'); tap('s-' + id); tap('editOwn'); type('rf-name', 'Better stew'); tap('saveOwn');
+  same('editing keeps it the same recipe', [state.own[0].name, state.own[0].id === id, state.own.length], ['Better stew', true, 1]);
+  tap('s-' + id); tap('delOwn'); ok('deleting needs a second tap', state.own.length === 1);
+  tap('delOwn'); ok('then it’s gone', !state.own.length && !state.picks[id]);
+  tap(document.querySelector('#toast button')); ok('Undo brings it back', state.own.length === 1 && state.picks[id] === 1);
+}],
+['Prices and totals', () => {
+  wipe(); tap('p-bean-tacos'); tap('t-prices');
+  type(labelled('Walmart price for Black beans'), '0.99');
+  ok('2 cans at $0.99 is $1.98', say('ptotals').includes('$1.98'), say('ptotals'));
+  type(labelled('Walmart price for Shredded cheddar'), '$2.5'); type(labelled('Target price for Black beans'), '1.09');
+  ok('adds up to $4.48', say('ptotals').includes('$4.48'), say('ptotals'));
+  ok('only compares what’s priced at both', say('ptotals').includes('On the 1 item priced at both stores, Walmart is $0.20 cheaper.'), say('ptotals'));
+  tap(labelled('Size of the pack you buy: Shredded cheddar')); type('sz', '0.75'); tap('saveSize');
+  ok('a pack that’s a bit too small means buying 2, so $6.98', say('ptotals').includes('$6.98'), say('ptotals'));
+  const box = labelled('Walmart price for Yellow onion'); type(box, 'cheap');
+  ok('a price that isn’t a number is refused', box.getAttribute('aria-invalid') === 'true' && !state.prices.onion);
+  tap('t-list'); ok('the list shows the same total', say('list').includes('$6.98'));
+  reopen(); tap('t-prices'); ok('prices are still there after closing', say('ptotals').includes('$6.98'));
+  let bad = 0; for (let c = 1; c < 100000; c += 3) if (readPrice(plainMoney(c)) !== c) bad++;
+  same('prices stay exact to the cent', bad, 0);
+}],
+['Store links', () => {
+  wipe(); tap('p-bean-tacos'); tap('t-list');
+  const links = [...document.querySelectorAll('#aisles .shops a')], at = links.map(a => new URL(a.href));
+  same('two for every item', links.length, 20);
+  ok('they only go to the two stores', at.every((u, i) => u.protocol === 'https:' && u.host === (i % 2 ? 'www.target.com' : 'www.walmart.com')));
+  ok('they don’t tell the store where you came from', links.every(a => a.rel.includes('noreferrer') && a.rel.includes('noopener')));
+  ok('they search for the item', at.some(u => u.searchParams.get('q') === 'canned black beans') && at.some(u => u.searchParams.get('searchTerm') === 'canned black beans'));
+}],
+['Saving on this device', () => {
+  fillUp(); const before = all();
+  reopen(); same('everything is still there after closing', all(), before);
+  same('even what was half typed', $('addInput').value, 'half typed');
+  for (const [text, why] of [['{broken', 'damaged'], ['{"v":99,"picks":{}}', 'newer']]) {
+    localStorage.setItem(KEY, text); reopen();
+    ok(why + ' data is noticed', held === why && !$('hold').hidden);
+    togglePick(RECIPES[0]); same(why + ' data isn’t saved over', localStorage.getItem(KEY), text);
+    same(why + ' data is set aside', localStorage.getItem(DAMAGED), text);
+  }
+  tap('holdFresh'); ok('starting fresh needs a second tap', held === 'newer');
+  tap('holdFresh'); ok('then saving works again', !held && !!openSaved(localStorage.getItem(KEY)).state);
+  wipe(); localStorage.setItem(KEY, '{"v":1,"picks":{"turkey-chili":2},"checked":{"onion":8},"custom":[],"filters":[],"draft":""}'); reopen();
+  same('data from the first version still opens', [state.v, state.picks['turkey-chili'], state.checked.onion], [2, 2, 96]);
+}],
+['Backups', async () => {
+  fillUp(); const before = all(), swap = {}, had = {};
+  // Stand-ins, so the test never opens the share sheet, saves a file or changes your clipboard.
+  const stand = (name, value) => { had[name] = Object.getOwnPropertyDescriptor(navigator, name); Object.defineProperty(navigator, name, {value, configurable:true}); };
+  const putBack = () => { for (const n in had) { delete navigator[n]; if (had[n]) Object.defineProperty(navigator, n, had[n]); } delete HTMLAnchorElement.prototype.click; };
+  try {
+    stand('clipboard', {writeText:async t => { if (swap.refuse) throw new Error('no'); swap.code = t; }});
+    stand('canShare', () => !swap.noShare);
+    stand('share', async d => { if (swap.cancel) throw new DOMException('closed', 'AbortError'); swap.file = d.files[0]; });
+    HTMLAnchorElement.prototype.click = function () { swap.down = this.download; };
+    tap('openBk'); swap.cancel = true; tap('bk-save'); await wait(30);
+    ok('closing the share sheet doesn’t count as a backup', !meta.at && say('bk-said').includes('no new backup'));
+    swap.cancel = false; tap('bk-save'); await until(() => meta.at, 2000);
+    ok('a file is made', !!swap.file && /^pot-and-penny-backup-\d{4}-\d\d-\d\d\.json$/.test(swap.file.name));
+    const fileText = await swap.file.text(); same('the file holds everything', JSON.stringify(readBackup(fileText).state), before);
+    same('the top of the app says so', say('openBk'), 'Backed up today');
+    swap.noShare = true; tap('bk-save'); await wait(30); ok('without a share sheet it downloads', swap.down === swap.file.name);
+    swap.refuse = true; tap('bk-copy'); await wait(30); ok('if copying fails, the code shows', !!$('bk-code') && $('bk-code').value.startsWith('POTPENNY1:'));
+    swap.refuse = false; tap('bk-copy'); await wait(30);
+  } finally { putBack(); }
+  same('the code holds everything', JSON.stringify(readBackup(swap.code).state), before);
+  for (const k of [COPIES, DAMAGED, NO_INSTALL]) localStorage.setItem(k, '[]');
+  tap('bk-delete'); same('deleting needs a second tap', all(), before);
+  tap('bk-delete'); same('then nothing is left on the device', practice(), []);
+  same('and the app is empty', all(), JSON.stringify(fresh()));
+  tap('openBk');
+  const tryCode = text => { type('bk-paste', text); tap('bk-check'); return say('bk-err'); };
+  ok('half a code is refused kindly', tryCode(swap.code.slice(0, 80)).includes('Check you copied all of it'));
+  ok('another app’s backup is refused', tryCode('{"app":"other","v":2,"picks":{}}').includes('different app'));
+  ok('a newer backup is refused', tryCode('{"app":"pot-and-penny","v":99,"picks":{}}').includes('newer version'));
+  same('none of those changed anything', all(), JSON.stringify(fresh()));
+  same('a good code is accepted', tryCode('My backup:\n' + swap.code.replace(/(.{50})/g, '$1\n')), '');
+  tap('bk-restore'); same('restoring needs a second tap', all(), JSON.stringify(fresh()));
+  tap('bk-restore'); same('then everything is back', all(), before);
+  reopen(); same('and still there after closing', all(), before);
+  tap('openBk'); tryCode('{"app":"pot-and-penny","v":1,"picks":{"bean-tacos":1},"checked":{"onion":4}}'); tap('bk-restore'); tap('bk-restore');
+  same('an old backup still works', [state.picks['bean-tacos'], state.checked.onion], [1, 48]);
+}],
+['Automatic copies', () => {
+  wipe(); state.picks = {'bean-tacos':1}; save();
+  const today = localDay(), old = n => ({d:dayPlus(today, -n), data:JSON.parse(JSON.stringify({...fresh(), picks:{'lentil-soup':n}}))});
+  localStorage.setItem(COPIES, JSON.stringify([old(1), old(2), old(5)])); copyDay = '';
+  tap('p-turkey-chili');
+  const kept = readCopies(localStorage.getItem(COPIES));
+  same('one copy a day, and only 3', kept.map(c => c.d), [today, dayPlus(today, -1), dayPlus(today, -2)]);
+  same('today’s copy is from before the change', kept[0].data.picks, {'bean-tacos':1});
+  tap('p-tuna-pasta'); same('and stays that way', readCopies(localStorage.getItem(COPIES))[0].data.picks, {'bean-tacos':1});
+  tap('openBk'); tap('bk-day-0'); same('going back needs a second tap', Object.keys(state.picks).length, 3);
+  tap('bk-day-0'); same('then you’re back to how today started', state.picks, {'bean-tacos':1});
+  tap('openBk'); tap('bk-day-2'); tap('bk-day-2'); same('an older day works too', state.picks, {'lentil-soup':2});
+}],
+['Backup reminders', () => {
+  wipe(); const today = localDay(), ago = n => new Date(new Date().setHours(12, 0, 0, 0) - n * 864e5).toISOString();
+  const kind = (m, day = today) => reminder({at:'', n:0, first:'', later:'', ...m}, day);
+  same('timing', [kind({n:4, first:today}), kind({n:5, first:today}), kind({at:ago(8), n:9}), kind({at:ago(8), n:10}), kind({at:ago(1), n:30}), kind({at:ago(32), n:1}), kind({at:ago(60), n:0})], ['', 'first', '', 'due', 'due', 'overdue', '']);
+  tap('p-bean-tacos'); setMeta({at:'', n:5, first:today, later:''}); tap('t-list');
+  ok('the reminder shows', !$('nudge').hidden); tap('nudgeLater');
+  ok('Later puts it away for 3 days', $('nudge').hidden && meta.later === dayPlus(today, 3) && !kind({...meta, at:''}, dayPlus(today, 2)));
+}],
+['Dates', () => {
+  // A second calendar, worked out without the browser's date tools.
+  const leap = y => y % 4 === 0 && (y % 100 !== 0 || y % 400 === 0), long = (y, m) => [31, leap(y) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m - 1];
+  const iso = (y, m, d) => y + '-' + String(m).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+  const next = (y, m, d) => d < long(y, m) ? iso(y, m, d + 1) : m < 12 ? iso(y, m + 1, 1) : iso(y + 1, 1, 1);
+  const week = (y, m, d) => { const t = [0, 3, 2, 5, 0, 3, 5, 1, 4, 6, 2, 4], z = m < 3 ? y - 1 : y; return ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][(z + Math.floor(z / 4) - Math.floor(z / 100) + Math.floor(z / 400) + t[m - 1] + d) % 7]; };
+  const days = [];
+  for (const y of [2026, 2027, 2028]) for (let m = 1; m <= 12; m++) days.push([y, m, 1], [y, m, long(y, m)]);
+  days.push([2028, 2, 28], [2032, 2, 29]);
+  // The days clocks change, or the day after, in the US, Europe, Australia, Chile and Lord Howe Island.
+  for (const d of [[2026, 3, 8], [2026, 11, 2], [2027, 3, 14], [2027, 11, 7], [2028, 3, 12], [2028, 11, 5], [2027, 3, 28], [2027, 10, 30], [2028, 3, 26], [2028, 10, 29], [2027, 4, 4], [2027, 10, 3], [2028, 4, 2], [2028, 10, 2], [2027, 4, 5], [2027, 9, 5], [2028, 4, 3], [2028, 9, 3], [2027, 9, 6], [2028, 9, 4]]) days.push(d);
+  same('dates checked', new Set(days.map(d => iso(...d))).size, 94);
+  const wrong = {next:'', name:'', phone:'', bad:''};
+  for (const [y, m, d] of days) {
+    const day = iso(y, m, d);
+    if (dayPlus(day, 1) !== next(y, m, d) || dayPlus(next(y, m, d), -1) !== day || dayNumber(next(y, m, d)) - dayNumber(day) !== 1) wrong.next = wrong.next || day;
+    if (!dayName(day).startsWith(week(y, m, d) + ', ') || !dayName(day).endsWith(' ' + d)) wrong.name = wrong.name || day + ' ' + dayName(day);
+    if (localDay(new Date(y, m - 1, d, 3, 30)) !== day || localDay(new Date(y, m - 1, d, 23, 59, 59)) !== day) wrong.phone = wrong.phone || day;
+    if (!isDay(day) || isDay(iso(y, m, long(y, m) + 1))) wrong.bad = wrong.bad || day;
+  }
+  same('the next day and the day before', wrong.next, ''); same('names of days', wrong.name, '');
+  same('today, by this device’s clock', wrong.phone, ''); same('days that don’t exist are refused', wrong.bad, '');
+}],
+['Typed text stays text', () => {
+  wipe(); const nasty = '<img src=x onerror=stRan=1>';
+  type('addInput', nasty); tap('t-list'); tap(document.querySelector('#addForm button'));
+  ok('in the list', nasty in onList());
+  replaceAll(readBackup(JSON.stringify({app:'pot-and-penny', v:2, picks:{'r-x':1}, own:[{id:'r-x', name:nasty, serves:2, items:[nasty], steps:[nasty]}]})).state, meta, 'ok');
+  tap('t-recipes'); tap('s-r-x'); same('in a recipe from a backup', say('dh'), nasty);
+  ok('it never turns into code', !document.querySelector('#main img, #dlg img') && !('stRan' in window));
+}],
+['Fits this screen', () => {
+  fillUp(); state.own[0].name = 'Extraordinarily long casserole name with cheese and more ch'; state.custom[0].name = 'Supercalifragilisticexpialidocious paper towels, extra large'; save(); render();
+  const look = where => {
+    const wide = document.documentElement.clientWidth, d = $('dlg'), top = d.open ? d : document.body, name = e => (e.getAttribute('aria-label') || e.textContent || e.id || e.tagName).trim().slice(0, 30);
+    const seen = [...top.querySelectorAll('*')].filter(e => !e.closest('.vh') && !e.parentElement.closest('svg') && shown(e));
+    const out = seen.find(e => { const r = e.getBoundingClientRect(); return r.right > wide + 1 || r.left < -1; });
+    ok(where + ': nothing runs off the side', !out && document.documentElement.scrollWidth <= wide + 1 && (!d.open || d.scrollWidth <= d.clientWidth + 1), out ? name(out) : 'scrolls sideways');
+    const small = seen.filter(e => e.matches('button, a[href], input, textarea, label.btn, label.tick') && !(e.tagName === 'A' && e.closest('p, li') && !e.closest('.shops, .cell, .addr')) && !(e.type === 'checkbox')).find(e => { const r = e.getBoundingClientRect(); return r.width < 43.5 || r.height < 43.5; });
+    ok(where + ': buttons are big enough to tap', !small, small && name(small));
+    const tiny = seen.filter(e => e.matches('input:not([type=checkbox]), textarea')).find(e => parseFloat(getComputedStyle(e).fontSize) < 16);
+    ok(where + ': boxes don’t make the screen zoom', !tiny, tiny && name(tiny));
+  };
+  for (const [t, name] of [['t-recipes', 'Recipes'], ['t-list', 'My list'], ['t-prices', 'Prices']]) { tap(t); look(name); }
+  tap(labelled('Size of the pack you buy')); look('Pack size'); closeDialog();
+  tap('t-recipes');
+  tap('s-bean-tacos'); look('A recipe'); closeDialog();
+  tap('s-r-test'); look('Your recipe'); tap('editOwn'); look('The recipe form'); closeDialog();
+  tap('openBk'); look('Backups'); closeDialog();
+  tap('openAbout'); look('About'); ok('About shows this version', say('ab-ver') === 'Version ' + APP_VERSION); closeDialog();
+}],
+['Privacy lock', async () => {
+  const lock = document.querySelector('meta[http-equiv="Content-Security-Policy"]').content;
+  ok('it’s on', lock.startsWith("default-src 'none'; script-src 'sha256-") && lock.includes("connect-src 'none'") && !/script-src[^;]*unsafe/.test(lock));
+  let sent = false; try { await fetch('manifest.webmanifest'); sent = true; } catch {}
+  ok('the app can’t send or fetch anything', !sent);
+  const s = document.createElement('script'); s.textContent = 'window.stRan = 1'; document.body.append(s); s.remove();
+  ok('code that isn’t the app’s can’t run', !('stRan' in window));
+  const from = performance.getEntriesByType('resource').map(r => r.name).filter(u => /^https?:/.test(u) && new URL(u).origin !== location.origin);
+  same('nothing came from another website', from, []);
+}],
+['Works offline', async () => {
+  if (!('serviceWorker' in navigator) || !('caches' in window)) { now.skip = 'this browser or address doesn’t offer it'; return; }
+  const name = 'pot-and-penny-' + APP_VERSION;
+  let reg = null; try { reg = await navigator.serviceWorker.getRegistration() || await navigator.serviceWorker.register('sw.js', {updateViaCache:'none'}); } catch {}
+  if (!reg) { now.skip = 'this browser didn’t allow it, maybe because of private browsing'; return; }
+  const files = ['./', 'selftest.html', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png'];
+  const missing = async () => { if (!await caches.has(name)) return files; const c = await caches.open(name), out = []; for (const f of files) if (!await c.match(f)) out.push(f); return out; };
+  await until(async () => !(await missing()).length && reg.active, 25000);
+  same('every file is saved for offline', await missing(), []);
+  ok('the offline helper is running', !!reg.active);
+  for (const f of ['./', 'selftest.html']) { const hit = await caches.has(name) && await (await caches.open(name)).match(f); ok(f + ' saved is this version', !!hit && (await hit.text()).includes('APP_VERSION = "' + APP_VERSION + '"')); }
+}],
+];
+
+// ---- running it and the report ----
+function canStore() { try { localStorage.setItem(KEY + '-try', '1'); const good = localStorage.getItem(KEY + '-try') === '1'; localStorage.removeItem(KEY + '-try'); return good; } catch { return false; } }
+function report() {
+  const bad = steps.reduce((t, s) => t + s.bad.length, 0), n = steps.reduce((t, s) => t + s.n, 0);
+  return [(bad ? 'FAILED' : 'PASSED') + ' · Pot & Penny ' + APP_VERSION + ' · ' + n + ' checks' + (bad ? ', ' + bad + ' failed' : ''),
+    dayName(localDay()) + ', ' + localDay().slice(0, 4) + ' · ' + innerWidth + ' × ' + innerHeight + ' · ' + (matchMedia('(display-mode: standalone)').matches || navigator.standalone === true ? 'Home Screen or installed app' : 'browser tab') + ' · ' + (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'),
+    navigator.userAgent, '',
+    ...steps.flatMap(s => [(s.bad.length ? '✗ ' : s.skip ? '– ' : '✓ ') + s.name + (s.skip ? ': skipped, ' + s.skip : ' (' + s.n + ')'), ...s.bad.map(b => '    ✗ ' + b)])].join('\n');
+}
+async function run() {
+  if (running) return;
+  running = true; steps.length = 0; errors.length = 0;
+  $('st-go').setAttribute('aria-disabled', 'true'); $('st-out').hidden = true; $('st-sum').value = '';
+  const begin = name => { now = {name, n:0, bad:[], skip:''}; steps.push(now); };
+  if (!canStore()) { begin('Saving on this device'); ok('this browser lets the app save', false, 'private browsing or full storage'); }
+  else {
+    const mine = others();
+    askedToKeep = true; // the test never asks to keep its practice storage
+    document.body.classList.add('st-on');
+    for (const [i, [name, step]] of STEPS.entries()) {
+      begin(name); $('st-now').textContent = 'Step ' + (i + 1) + ' of ' + STEPS.length + ': ' + name;
+      await wait(40);
+      try { await step(); } catch (e) { ok('the step finished', false, e.message); }
+      closeDialog();
+    }
+    begin('Your real things'); same('nothing else on this device changed', others() === mine, true);
+    same('no errors along the way', errors, []);
+    try { wipe(); for (const k of practice()) localStorage.removeItem(k); } catch {}
+    same('practice storage is cleaned up', practice(), []);
+    document.body.classList.remove('st-on');
+  }
+  const text = report(), good = text.startsWith('PASSED');
+  $('st-mail').href = 'mailto:' + FEEDBACK + '?subject=' + encodeURIComponent('Self-test report, ' + APP_VERSION) + '&body=' + encodeURIComponent(text);
+  $('st-out').hidden = false; $('st-sum').value = text;
+  $('st-now').textContent = good ? 'Passed. Everything works on this device.' : 'Failed. Something didn’t work. Please send the report so it can be fixed.';
+  $('st-go').removeAttribute('aria-disabled'); $('st-go').textContent = 'Run it again';
+  running = false; scrollTo(0, 0); $('st-go').focus({preventScroll:true});
+}
+addEventListener('error', e => { if (running) errors.push(e.message || 'an error'); });
+addEventListener('unhandledrejection', e => { if (running) errors.push(String(e.reason && e.reason.message || e.reason)); });
+$('st-go').addEventListener('click', run);
+$('st-copy').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText($('st-sum').value); $('st-now').textContent = 'Report copied.'; }
+  catch { $('st-sum').focus(); $('st-sum').select(); $('st-now').textContent = 'Copying didn’t work here. The report is selected, so copy it yourself.'; }
+});
+})();
+</script>

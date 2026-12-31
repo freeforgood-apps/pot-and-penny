@@ -196,8 +196,8 @@ test('the install card shows only when it helps', () => {
 });
 test('the offline helper matches the app and its files exist', () => {
   const sw = readFileSync(new URL('./sw.js', import.meta.url), 'utf8'), m = JSON.parse(readFileSync(new URL('./manifest.webmanifest', import.meta.url), 'utf8'));
-  assert.equal(sw.match(/const VERSION = '(.+)'/)[1], src.match(/const APP_VERSION = '(.+)'/)[1]);
-  const files = [...sw.match(/const FILES = \[(.+)\]/)[1].matchAll(/'([^']+)'/g)].map(x => x[1]);
+  assert.equal(sw.match(/const CACHE = "pot-and-penny-(.+)";/)[1], src.match(/const APP_VERSION = "(.+)"/)[1]);
+  const files = [...sw.match(/const FILES = \[(.+)\]/)[1].matchAll(/'([^']+)'/g)].map(x => x[1]).concat(sw.match(/TEST = '(.+?)'/)[1]);
   for (const f of files) assert.ok(readFileSync(new URL('./' + f, import.meta.url)).length, f);
   const used = [...src.matchAll(/<link rel="[^"]+" href="([^"]+)"/g)].map(x => x[1]).concat(m.icons.map(i => i.src));
   for (const f of used) assert.ok(files.includes(f), f + ' is not saved for offline');

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-QnaYOlrhBAmAv/SkJg2TVjkCDQa5lp4PKAuAJMdOcOk='; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src data:; connect-src 'none'; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'; frame-src 'none'; media-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Vkg+QJGqxNc8mfVQFyThLOXJf9LV3/Kl58sdtZvXrD8='; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src data:; connect-src 'none'; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'; frame-src 'none'; media-src 'none'">
 <meta name="referrer" content="no-referrer">
 <!-- install -->
 <meta name="theme-color" content="#1c5637">
@@ -214,7 +214,7 @@ input.vh:focus-visible+label{outline:3px solid var(--red);outline-offset:3px}
 <dialog id="dlg" aria-labelledby="dh"></dialog>
 <script>
 // ---- data ----
-const APP_VERSION = '0.4.0';
+const APP_VERSION = "0.5.0";
 const KEY = 'pot-and-penny-v1';
 // The private preview page sets this to true, because its frame blocks saving files.
 const PREVIEW = false;
@@ -1138,6 +1138,9 @@ function openAbout() {
     el('h3', 'Who made it'),
     el('p', 'It’s a one-person volunteer project, built with help from AI. Found a problem or have an idea? Write to:'),
     el('p', null, {class:'addr'}, el('a', FEEDBACK, {id:'ab-mail', href:'mailto:' + FEEDBACK})),
+    ...(PREVIEW ? [] : [el('h3', 'Check that it works'),
+      el('p', 'The self-test runs the whole app by itself and shows a report. It never touches your own recipes, list or prices.'),
+      el('p', null, {class:'addr'}, el('a', 'Open the self-test', {id:'ab-test', href:'selftest.html'}))]),
     el('h3', 'Good to know'),
     el('p', 'Diet tags and protein numbers are a guide, not medical advice. Check the label if you have an allergy.'),
     el('p', 'Not affiliated with Walmart® or Target®. The Figtree font is used under the SIL Open Font License.'),
