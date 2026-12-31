@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 const src = readFileSync(new URL('./index.html', import.meta.url), 'utf8');
 const code = src.slice(src.indexOf('// ---- data ----'), src.indexOf('// ---- end logic ----'));
-const L = new Function(code + ';return {parseLine,needs,readPrice,packOf,packsNeeded,costOf,totals,compareText,ageText,localDay,isDay,formToRecipe,recipeToForm,KNOWN,PACKS,MIGRATE,OWN_TAGS,ITEMS,AISLES,RECIPES,FILTERS,PROTEIN,contains,protein,matches,amount,buildList,isDone,storeUrl,cleanName,readState,fresh,openSaved,makeBackup,toCode,backupText,readBackup,readMeta,readCopies,addCopy,addChange,reminder,snooze,backedUpText,nudgeWords,dayPlus,dayNumber,hasStuff,sumUp,parseBackup,ONE};')();
+const L = new Function(code + ';return {parseLine,needs,readPrice,packOf,packsNeeded,costOf,totals,compareText,ageText,localDay,isDay,formToRecipe,recipeToForm,KNOWN,PACKS,MIGRATE,OWN_TAGS,ITEMS,AISLES,RECIPES,FILTERS,PROTEIN,contains,protein,matches,amount,buildList,isDone,storeUrl,cleanName,readState,fresh,openSaved,makeBackup,toCode,backupText,readBackup,readMeta,readCopies,addCopy,addChange,reminder,snooze,backedUpText,nudgeWords,dayPlus,dayNumber,hasStuff,sumUp,parseBackup,ONE,isApplePhone,installKind,installCard};')();
 
 test('every recipe is complete', () => {
   assert.equal(new Set(L.RECIPES.map(r => r.id)).size, L.RECIPES.length);
@@ -180,4 +180,28 @@ test('reminder timing', () => {
 });
 test('day math across leap years, month ends and years', () => {
   for (let i = 0, d = new Date(Date.UTC(2027, 11, 25)); i < 500; i++) { const day = new Date(d.getTime() + i * 864e5).toISOString().slice(0, 10); assert.equal(L.dayPlus('2027-12-25', i), day); assert.equal(L.dayPlus(day, -i), '2027-12-25'); }
+});
+test('install help fits the device', () => {
+  const ua = {iphone:'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 Version/26.0 Mobile/15E148 Safari/604.1', mac:'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Version/26.0 Safari/605.1.15', android:'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 Chrome/143.0.0.0 Mobile Safari/537.36', linux:'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/143.0.0.0 Safari/537.36'};
+  assert.deepEqual([[ua.iphone, 5], [ua.mac, 5], [ua.mac, 0], [ua.android, 5], [ua.linux, 10]].map(a => L.isApplePhone(...a)), [true, true, false, false, false]);
+  assert.equal(L.installKind({standalone:true, prompt:true, apple:true}), 'installed');
+  assert.equal(L.installKind({standalone:false, prompt:true, apple:false}), 'button');
+  assert.equal(L.installKind({standalone:false, prompt:false, apple:true}), 'share');
+  assert.equal(L.installKind({standalone:false, prompt:false, apple:false}), 'menu');
+});
+test('the install card shows only when it helps', () => {
+  // kind, apple, has stuff -> the button's words, or none
+  const t = [['share', true, true, 'Show me how'], ['share', true, false, undefined], ['button', false, true, 'Install'], ['button', false, false, undefined], ['menu', false, true, undefined], ['installed', true, false, 'Paste my code'], ['installed', true, true, undefined], ['installed', false, false, undefined]];
+  for (const [kind, apple, stuff, go] of t) assert.equal(L.installCard(kind, apple, stuff).go, go, kind + apple + stuff);
+});
+test('the offline helper matches the app and its files exist', () => {
+  const sw = readFileSync(new URL('./sw.js', import.meta.url), 'utf8'), m = JSON.parse(readFileSync(new URL('./manifest.webmanifest', import.meta.url), 'utf8'));
+  assert.equal(sw.match(/const VERSION = '(.+)'/)[1], src.match(/const APP_VERSION = '(.+)'/)[1]);
+  const files = [...sw.match(/const FILES = \[(.+)\]/)[1].matchAll(/'([^']+)'/g)].map(x => x[1]);
+  for (const f of files) assert.ok(readFileSync(new URL('./' + f, import.meta.url)).length, f);
+  const used = [...src.matchAll(/<link rel="[^"]+" href="([^"]+)"/g)].map(x => x[1]).concat(m.icons.map(i => i.src));
+  for (const f of used) assert.ok(files.includes(f), f + ' is not saved for offline');
+  // Every app on this address needs its own id: './' would give them all the same one.
+  assert.equal(new URL(m.id, 'https://freeforgood-apps.github.io/').pathname, '/pot-and-penny/');
+  for (const i of m.icons) { const b = readFileSync(new URL('./' + i.src, import.meta.url)); assert.equal(b.readUInt32BE(16) + 'x' + b.readUInt32BE(20), i.sizes); }
 });

@@ -3,8 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-C/cmezQC240vCGUuZJlDd0rPdmDGP9cXiaatGQn3du0='; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src data:; connect-src 'none'; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'; frame-src 'none'; media-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-QnaYOlrhBAmAv/SkJg2TVjkCDQa5lp4PKAuAJMdOcOk='; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src data:; connect-src 'none'; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'; frame-src 'none'; media-src 'none'">
 <meta name="referrer" content="no-referrer">
+<!-- install -->
+<meta name="theme-color" content="#1c5637">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pot &amp; Penny">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<!-- end install -->
 <title>Pot &amp; Penny</title>
 <meta name="claude:search" content="Pot &amp; Penny, a recipe picker and grocery checklist. Pick from twelve cheap, easy recipes, filter by diet, and get one combined shopping list grouped by aisle, with Walmart and Target search links on every item. Cream, deep green and tomato red, with drawn bowls. Also called a meal planner or shopping list app.">
 <style>
@@ -139,6 +148,8 @@ header :focus-visible{outline-color:#fff}
 .box{background:var(--tint);border-radius:16px;padding:14px 16px 16px;margin:0 0 18px;display:grid;gap:12px;max-width:680px}
 .box .acts{margin:0;padding:0;flex-wrap:wrap}
 .fine{color:var(--soft);font-size:.95rem}
+.addr{font-weight:650;overflow-wrap:anywhere}
+.addr a{display:inline-flex;align-items:center;min-height:44px;color:var(--ink)}
 .said{font-weight:650}
 .said:empty,.err:empty{display:none}
 dialog .copies{list-style:none;padding:0;margin:0;columns:auto;display:grid;gap:8px}
@@ -163,6 +174,10 @@ input.vh:focus-visible+label{outline:3px solid var(--red);outline-offset:3px}
   <section class="box" id="nudge" aria-label="Backup reminder" hidden>
     <p id="nudgeText"></p>
     <div class="acts"><button class="btn" id="nudgeGo" type="button">Back up now</button><button class="btn plain" id="nudgeLater" type="button">Later</button></div>
+  </section>
+  <section class="box" id="inst" aria-label="Keep the app on this device" hidden>
+    <p id="instText"></p>
+    <div class="acts"><button class="btn" id="instGo" type="button"></button><button class="btn plain" id="instNo" type="button">No thanks</button></div>
   </section>
   <section id="v-recipes" aria-labelledby="hr">
     <h2 id="hr" class="vh">Recipes</h2>
@@ -190,6 +205,7 @@ input.vh:focus-visible+label{outline:3px solid var(--red);outline-offset:3px}
     <p>Diet tags are a guide, not medical advice. Brands differ, so check the label if you have an allergy.</p>
     <p>Your recipes, list and prices save on this device automatically. Nothing is sent anywhere. Back up now and then, and you can always get them back. A store button opens that store’s own website with the item’s name in the search.</p>
     <p>Pot &amp; Penny is not affiliated with Walmart® or Target®. It’s a free volunteer project, built with help from AI. Preview <span id="ver"></span>.</p>
+    <div><button class="btn plain" id="openAbout" type="button">About this app</button></div>
   </div>
 </main>
 <nav aria-label="Main"><div id="tabs"></div></nav>
@@ -198,10 +214,11 @@ input.vh:focus-visible+label{outline:3px solid var(--red);outline-offset:3px}
 <dialog id="dlg" aria-labelledby="dh"></dialog>
 <script>
 // ---- data ----
-const APP_VERSION = '0.3.0';
+const APP_VERSION = '0.4.0';
 const KEY = 'pot-and-penny-v1';
 // The private preview page sets this to true, because its frame blocks saving files.
 const PREVIEW = false;
+const FEEDBACK = 'freeforgood-apps+pot-and-penny@proton.me';
 // Recipe amounts here are whole quarters (4 = 1 cup). The list adds up in 48ths, so thirds and teaspoons stay exact too.
 // Each item: [name, aisle, unit, what it contains, words to search at the store]
 const AISLES = ['Produce', 'Meat', 'Dairy and eggs', 'Frozen', 'Cans and jars', 'Pasta, rice and bread', 'Other', 'Check your kitchen first'];
@@ -591,10 +608,23 @@ function nudgeWords(m, today) {
   if (kind === 'overdue') return (m.at ? 'Your last backup was ' + days + ' days ago.' : 'You’ve been adding things for ' + days + ' days with no backup.') + ' A new one takes a few seconds.';
   return '';
 }
+// ---- installing ----
+// iPads say they're a Mac, but Macs have no touch screen.
+const isApplePhone = (ua, touch) => /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && touch > 1);
+// How this device can keep the app: 'installed', 'button' (the browser offers a prompt), 'share' (iPhone and iPad steps) or 'menu'.
+const installKind = w => w.standalone ? 'installed' : w.prompt ? 'button' : w.apple ? 'share' : 'menu';
+// The one-time card. '' means don't show it. An iPhone Home Screen app starts empty, even when Safari has data.
+function installCard(kind, apple, stuff) {
+  if (kind === 'installed') return apple && !stuff ? {text:'Used Pot & Penny in Safari before? Your things don’t move here by themselves. Copy a backup code in Safari, then paste it here.', go:'Paste my code'} : '';
+  if (!stuff) return '';
+  if (kind === 'button') return {text:'Install Pot & Penny to open it like any other app, even with no internet.', go:'Install'};
+  if (kind === 'share') return {text:'Add Pot & Penny to your Home Screen. Safari can clear a website’s saved things if you don’t open it for about a week, and Home Screen apps are safe from that.', go:'Show me how'};
+  return '';
+}
 // ---- end logic ----
 
 // ---- saving ----
-const COPIES = KEY + '-copies', META = KEY + '-backup', DAMAGED = KEY + '-damaged';
+const COPIES = KEY + '-copies', META = KEY + '-backup', DAMAGED = KEY + '-damaged', NO_INSTALL = KEY + '-install';
 // held: 'damaged' or 'newer' while the stored data can't be used. Nothing is saved until the person chooses.
 let state = fresh(), canSave = true, held = '', lastText = null, copyDay = '', meta = readMeta(null), askedToKeep = false;
 function peek(k) { try { return localStorage.getItem(k); } catch { canSave = false; return null; } }
@@ -658,7 +688,7 @@ function replaceAll(next, nextMeta, message) {
   $('main').focus({preventScroll:true});
 }
 function deleteAll() {
-  for (const k of [KEY, COPIES, META, DAMAGED]) try { localStorage.removeItem(k); } catch {}
+  for (const k of [KEY, COPIES, META, DAMAGED, NO_INSTALL]) try { localStorage.removeItem(k); } catch {}
   load(); copyDay = localDay();
   $('addInput').value = '';
   $('dlg').close();
@@ -843,12 +873,14 @@ function showBackup() {
   $('openBk').textContent = held ? 'Backups' : backedUpText(meta, today);
   $('hold').hidden = !held;
   if (held || !canSave || !reminder(meta, today)) $('nudge').hidden = true;
+  if (held || !canSave) $('inst').hidden = true;
 }
 // Only shows up when you open the app or switch screens, so nothing jumps while you're tapping.
 function showNudge() {
   const words = held || !canSave ? '' : nudgeWords(meta, localDay());
   $('nudgeText').textContent = words;
   $('nudge').hidden = !words;
+  showInstall();
 }
 function showHold() {
   if (!held) return;
@@ -1056,6 +1088,63 @@ function renderList() {
   $('aisles').replaceChildren(...AISLES.map((name, i) => [name, rows.filter(r => r.aisle === i), i]).filter(a => a[1].length).map(([name, list, i]) =>
     el('div', null, {class:'aisle'}, el('h3', name), ...(i === 7 ? [el('p', 'You may have these already.')] : []), el('ul', null, {class:'items'}, ...list.map(itemRow)))));
 }
+// ---- install and About ----
+const APPLE = isApplePhone(navigator.userAgent, navigator.maxTouchPoints);
+let installPrompt = null;
+const howToKeep = () => installKind({standalone:matchMedia('(display-mode: standalone)').matches || navigator.standalone === true, prompt:!!installPrompt, apple:APPLE});
+// One card at a time: a backup reminder comes first.
+function showInstall() {
+  const card = PREVIEW || held || !canSave || !$('nudge').hidden || peek(NO_INSTALL) ? '' : installCard(howToKeep(), APPLE, hasStuff(state));
+  $('inst').hidden = !card;
+  if (card) { $('instText').textContent = card.text; $('instGo').textContent = card.go; }
+}
+function hideInstall() { $('inst').hidden = true; $('main').focus({preventScroll:true}); }
+async function install() {
+  const ask = installPrompt;
+  if (!ask) return;
+  installPrompt = null; // a prompt only works once
+  try { await ask.prompt(); if ((await ask.userChoice).outcome === 'accepted') toast('Installed. Look for the Pot & Penny icon.'); } catch { toast('That didn’t work. Try your browser’s menu instead.'); }
+}
+function installHelp() {
+  if (PREVIEW) return [el('p', 'This is a private preview page, so it can’t be installed and it needs internet. The real app does both.')];
+  const kind = howToKeep(), offline = el('p', navigator.serviceWorker && navigator.serviceWorker.controller
+    ? 'This device is ready: recipes, your list and your prices all work with no internet. Store buttons still need it.'
+    : 'Not ready to work offline yet. Open the app again while you’re online, and it saves itself for later.', {id:'ab-offline'});
+  if (kind === 'installed') return [el('h3', 'Works offline'), offline];
+  const steps = kind === 'share' ? [
+    ...(hasStuff(state) ? ['Open Backups here and copy a backup code. The Home Screen app starts empty, and the code brings your things over.'] : []),
+    'Tap the Share button, a square with an arrow. If you don’t see it, tap the three dots first.',
+    'Scroll down and tap Add to Home Screen.',
+    'Leave Open as Web App on, then tap Add.',
+    ...(hasStuff(state) ? ['Open Pot & Penny from your Home Screen, go to Backups, and paste your code.'] : [])] : [];
+  return [el('h3', kind === 'share' ? 'Add it to your Home Screen' : 'Install it'),
+    ...(kind === 'share' ? [el('p', 'It opens like any other app, and your things are safer there. Safari can clear a website’s saved things if you don’t open it for about a week.'), el('ol', null, {id:'ab-steps'}, ...steps.map(t => el('li', t))),
+        ...(hasStuff(state) ? [button('Open Backups', {class:'btn', id:'ab-bk'}, openBackups)] : [])]
+      : kind === 'button' ? [button('Install Pot & Penny', {class:'btn', id:'ab-install'}, () => { $('dlg').close(); hideInstall(); install(); })]
+      : [el('p', 'Open your browser’s menu and look for Install or Add to Home screen. Chrome and Edge both have it.')]),
+    el('h3', 'Works offline'), offline];
+}
+function openAbout() {
+  const d = $('dlg');
+  d.replaceChildren(el('div', null, {class:'in'},
+    el('h2', 'About Pot & Penny', {id:'dh', tabindex:'-1'}),
+    el('p', 'Version ' + APP_VERSION, {class:'meta', id:'ab-ver'}),
+    ...installHelp(),
+    el('h3', 'Your privacy'),
+    el('p', 'Your recipes, list and prices save on this device only. Nothing is sent anywhere. There’s no account, no ads and no tracking. A store button opens that store’s own website with the item’s name in the search.'),
+    el('h3', 'The official address'),
+    el('p', 'freeforgood-apps.github.io/pot-and-penny', {class:'addr'}),
+    el('p', (PREVIEW ? 'It isn’t live yet. ' : '') + 'If you find this app anywhere else, it’s a copy someone else put up.', {class:'fine'}),
+    el('h3', 'Who made it'),
+    el('p', 'It’s a one-person volunteer project, built with help from AI. Found a problem or have an idea? Write to:'),
+    el('p', null, {class:'addr'}, el('a', FEEDBACK, {id:'ab-mail', href:'mailto:' + FEEDBACK})),
+    el('h3', 'Good to know'),
+    el('p', 'Diet tags and protein numbers are a guide, not medical advice. Check the label if you have an allergy.'),
+    el('p', 'Not affiliated with Walmart® or Target®. The Figtree font is used under the SIL Open Font License.'),
+    el('div', null, {class:'row'}, button('Close', {class:'btn plain', id:'ab-close'}, () => d.close()))));
+  showDialog();
+}
+
 function icon(d) { return svg('svg', {viewBox:'0 0 24 24', fill:'none', stroke:'currentColor', 'stroke-width':2.2, 'stroke-linecap':'round', 'stroke-linejoin':'round', 'aria-hidden':'true'}, svg('path', {d})); }
 function renderTabs() {
   const left = listRows().filter(r => !isDone(r, state.checked)).length;
@@ -1086,6 +1175,15 @@ function resetClear() { clearTimeout(confirmTimer); $('clear').textContent = 'St
 $('addOwn').addEventListener('click', () => openForm(null));
 for (const id of ['openBk', 'warnBk', 'nudgeGo']) $(id).addEventListener('click', openBackups);
 $('nudgeLater').addEventListener('click', () => { setMeta(snooze(meta, localDay())); $('main').focus({preventScroll:true}); });
+$('openAbout').addEventListener('click', openAbout);
+$('instGo').addEventListener('click', () => {
+  const kind = howToKeep();
+  if (kind === 'installed') openBackups(); else if (kind === 'button') { hideInstall(); install(); } else openAbout();
+});
+$('instNo').addEventListener('click', () => { put(NO_INSTALL, 'no'); hideInstall(); toast('Okay. The steps are in About, at the bottom of every screen.'); });
+// Kept for the Install button. Nothing on the page moves when it arrives.
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); installPrompt = e; });
+addEventListener('appinstalled', () => { installPrompt = null; $('inst').hidden = true; });
 $('clear').addEventListener('click', () => {
   if (!$('clear').dataset.armed) { $('clear').dataset.armed = '1'; $('clear').textContent = 'Tap again to clear everything'; confirmTimer = setTimeout(resetClear, 5000); return; }
   change(() => { state.picks = {}; state.checked = {}; state.custom = []; }, 'Fresh start.', true);
@@ -1118,6 +1216,8 @@ $('addInput').value = state.draft;
 $('saveWarn').hidden = canSave;
 render();
 showNudge();
+// Saves the app for offline use. The preview page's frame doesn't allow it.
+if (!PREVIEW && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', {updateViaCache:'none'}).catch(() => {});
 </script>
 </body>
 </html>

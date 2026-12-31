@@ -3,8 +3,10 @@
 ## What this is
 A free web app (project type 1) for picking recipes and getting one shopping list. Everything stays on the device.
 
-- **Repo and web folder:** `pot-and-penny` · **Storage key:** `pot-and-penny-v1` · **Cache prefix:** `pot-and-penny-` · **Backup code prefix:** `POTPENNY1:`. Never rename these, or people lose their data. Also stored: `-copies` (daily copies), `-backup` (when the last backup was, changes since) and `-damaged` (set-aside data), each after the storage key.
+- **Repo and web folder:** `pot-and-penny` · **Storage key:** `pot-and-penny-v1` · **Cache prefix:** `pot-and-penny-` · **Backup code prefix:** `POTPENNY1:`. Never rename these, or people lose their data. Also stored: `-copies` (daily copies), `-backup` (when the last backup was, changes since), `-damaged` (set-aside data) and `-install` (said no thanks to the install card), each after the storage key.
 - The whole app is `index.html`, with the font built in. Run the toolkit's `lock.py index.html` after every script edit.
+- `sw.js` keeps the app working offline. Its `VERSION` always equals `APP_VERSION` (a test checks), and every new file the app needs goes in its `FILES`.
+- The PNG icons are drawn from `icon.svg`.
 - Tests: `node --test logic.test.mjs`
 
 ## Decisions
@@ -22,15 +24,20 @@ A free web app (project type 1) for picking recipes and getting one shopping lis
 - **Reminders only appear when the app opens or a tab changes,** so the page never jumps under a finger.
 - **A daily copy is how things were before that day's first change,** so a mistake today can be undone from today's copy. The first copy comes the second day the app is used. When space runs out, the oldest copies go first, and one is always kept.
 - **Damaged or newer saved data stops all saving** until the person picks a copy, a backup or a fresh start.
-- **The preview page is built from `index.html`** with four changes: no CSP line, `KEY` is `food-tool-preview-v1`, `PREVIEW` is true (hides the file buttons, which its frame blocks), and its own search description. Its backup codes work in the real app.
+- **The preview page is built from `index.html`** with five changes: no CSP line, no install tags (between the `install` comments), `KEY` is `food-tool-preview-v1`, `PREVIEW` is true (hides the file buttons, installing and offline, which its frame blocks), and its own search description. Its backup codes work in the real app.
+- **The manifest `id` is `/pot-and-penny/`, never `./`.** Browsers read it from the top of the web address, so `./` would give every app on freeforgood-apps.github.io the same id (checked in Chrome). Never change it.
+- **The page is network-first with a 4-second limit,** then the saved copy, since stores often have weak signal. A site error (500 or 404) also opens the saved copy.
+- **A new `sw.js` takes over right away.** That's safe because the app is one file, and nothing reloads by itself, so typing is never lost.
+- **One card at a time,** and a backup reminder beats the install card. The install card waits until something is saved, and only appears when the app opens or a tab changes.
+- **On an empty iPhone Home Screen app,** the card offers to paste a backup code, because Safari's data doesn't come along.
+- **The iPhone status bar keeps its normal style,** so the clock stays readable when the page scrolls.
 - **Look** (approved in the plan): cream, deep green, tomato red, Figtree font, light and dark. This is now the shared look for new freeforgood-apps apps.
 
 ## Where things stand
-Version 0.3.0. Stages 1 to 3 work: recipes, list, store links, your own recipes, typed prices with totals, and backups with restore, daily copies and reminders. Not tested on a real iPhone; the share sheet there is the main unknown. The private preview page has 0.3.0 too.
+Version 0.4.0. Stages 1 to 4 work: recipes, list, store links, your own recipes, typed prices with totals, backups with restore, daily copies and reminders, and install, offline and the About screen. Not tested on a real iPhone; the share sheet and the Home Screen app there are the main unknowns. The private preview page has 0.4.0 too, without install or offline.
 
 ## Next up
-1. Install and offline: manifest, icons, `sw.js`, About screen.
-2. Self-test page, `rebuild.py`, `how-to-update.md`, the tag workflow, full README, then the first release. The repo goes public only after the owner says yes.
+1. Self-test page (add its link to About, and let `sw.js` keep it offline), `rebuild.py`, `how-to-update.md`, the tag workflow, full README, change "Preview" to "Version" in the footer, then the first release. The repo goes public only after the owner says yes.
 
 **Security settings to turn on the day the repo goes public** (GitHub's free plan doesn't offer them on a private repo, or they only matter once it's public):
 - A ruleset on `main` that blocks deleting it and force pushes
@@ -43,6 +50,7 @@ Already on (checked 2026-12-30): dependency graph, Dependabot, vulnerability and
 
 **Done when:**
 - You can pick a recipe, tap once, and get a checklist, then open any ingredient at either store. *(Built; the Walmart link still needs a real tap.)*
-- Your recipes, prices and checkmarks are still there after you close it, even offline.
+- Your recipes, prices and checkmarks are still there after you close it, even offline. *(Checked in headless Chrome.)*
+- You can add it to your Home Screen from the steps in About, and open it with no internet. *(Offline checked in headless Chrome; adding it needs the live site.)*
 - You can save a backup as a file or a code, wipe the app, and get every recipe, price and checkmark back. *(Checked in headless Chrome.)*
 - If something goes wrong, you can go back to a copy from one of the last 3 days you opened it, in two taps. *(Checked in headless Chrome.)*
