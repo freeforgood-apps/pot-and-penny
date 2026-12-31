@@ -37,6 +37,7 @@ Results are tied to the version and date they were run. When the app changes, th
 
 | Version | Date | Browser and device | Result |
 |---|---|---|---|
+| 1.2.0 | Dec 31, 2026 | Safari 27.4 on a real iPhone, on the live site, in dark mode | ✓ Passed, 174 automated checks |
 | 1.2.0 | Dec 31, 2026 | Headless Chrome on Linux, 3 sizes | ✓ Passed, 174 automated checks |
 | 1.1.0 | Dec 31, 2026 | Safari 27.4 on a real iPhone, on the live site, in dark mode | ✓ Passed, 174 automated checks |
 | 1.1.0 | Dec 31, 2026 | Headless Chrome on Linux, 3 sizes | ✓ Passed, 174 automated checks |

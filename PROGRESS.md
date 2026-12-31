@@ -47,11 +47,10 @@ A free web app (project type 1) for picking recipes and getting one shopping lis
 - **Look** (approved in the plan): cream, deep green, tomato red, Figtree font, light and dark. This is now the shared look for new freeforgood-apps apps.
 
 ## Where things stand
-Version 1.2.0 (2026-12-31) adds a Web search button to every item on the list and takes the store names out of the hidden page tags. It passes the release check in headless Chrome. Version 1.1.0 (2026-12-31) came just before it: a shorter home page with a drop-down for each recipe type, search, and 50 built-in recipes (12 before). It passes the release check in headless Chrome. The 1.1.0 self-test passed on the live site in Safari 27.4 on a real iPhone (174 checks, 2026-12-31). Still untested on a real iPhone: 1.2.0, the share sheet, the Home Screen app and VoiceOver. The Walmart link still needs a real tap. Nobody has cooked the 38 new recipes from the app yet; they were checked on paper only. The private preview page still has 0.4.0.
+Version 1.2.0 (2026-12-31) is live (tagged, and the site serves it). It adds a Web search button to every item on the list and takes the store names out of the hidden page tags. It passes the release check in headless Chrome. Version 1.1.0 (2026-12-31) came just before it: a shorter home page with a drop-down for each recipe type, search, and 50 built-in recipes (12 before). It passes the release check in headless Chrome. The 1.2.0 self-test passed on the live site in Safari 27.4 on a real iPhone (174 checks, 2026-12-31). Still untested on a real iPhone: the share sheet, the Home Screen app and VoiceOver. The Walmart and Web links still need a real tap. Nobody has cooked the 38 new recipes from the app yet; they were checked on paper only. The private preview page still has 0.4.0.
 
 ## Next up
-1. The 1.2.0 self-test on a real iPhone, on the live site.
-2. Code scanning's first results need a look, if the owner hasn't already (Claude's connection can't read them).
+1. Code scanning's first results need a look, if the owner hasn't already (Claude's connection can't read them).
 
 **GitHub settings already on** (checked 2026-12-30): Pages from `main`, a ruleset on `main` that blocks deleting it and force pushes, secret scanning with push protection, private vulnerability reporting, code scanning (CodeQL default setup), dependency graph, Dependabot, vulnerability and malware alerts, security updates. Actions are limited to GitHub's own and this org's, must be pinned to a full commit, and get read-only access; GitHub's own Pages build works with that. **Enforce HTTPS** in Pages couldn't be checked from here.
 

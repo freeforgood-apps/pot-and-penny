@@ -3,7 +3,7 @@
 ## 1.2.0 (2026-12-31)
 - New Web button on every shopping list item: a regular web search, for when you shop somewhere other than Walmart or Target. It opens Google with the item's name, and only when you tap it.
 - The page's hidden description no longer names the stores, since their terms ask for that.
-- Tested: 32 logic tests, in 7 time zones; the toolkit's release check (the self-test's 174 checks in headless Chrome at 3 sizes, the accessibility checker at 4 sizes in light and dark, the privacy lock, versions and security patterns); the accessibility checker on 4 more screens that take several taps. Not tested on a real iPhone yet.
+- Tested: 32 logic tests, in 7 time zones; the toolkit's release check (the self-test's 174 checks in headless Chrome at 3 sizes, the accessibility checker at 4 sizes in light and dark, the privacy lock, versions and security patterns); the accessibility checker on 4 more screens that take several taps. On the live site, the self-test's 174 checks passed in Safari 27.4 on a real iPhone.
 
 ## 1.1.0 (2026-12-31)
 - A much shorter home page: each type of recipe has its own drop-down, and all of them start closed.
