@@ -43,9 +43,9 @@ A free web app (project type 1) for picking recipes and getting one shopping lis
 Version 1.0.0 is the first release: recipes, list, store links, your own recipes, typed prices with totals, backups with restore, daily copies and reminders, install, offline, About and the self-test. It passes in headless Chrome and on WebKitGTK (Safari's engine family, on Linux). The full security and accessibility checks are done; the one problem they found (the bottom bar covering the focused button) is fixed. It's live since 2026-12-30, and the self-test passed there in Safari 27.4 on a real iPhone (136 checks). Still untested on a real iPhone: the share sheet, the Home Screen app and VoiceOver. The Walmart link still needs a real tap. The private preview page still has 0.4.0.
 
 ## Next up
-1. The owner adds a ruleset on `main` that blocks deleting it and force pushes. It's the last security setting; code scanning's first results also need a look.
+1. Code scanning's first results need a look, if the owner hasn't already (Claude's connection can't read them).
 2. Offer to add `rebuild.py`, `sw.js` and the self-test to the toolkit as templates.
 
-**GitHub settings already on** (checked 2026-12-30): Pages from `main`, secret scanning with push protection, private vulnerability reporting, code scanning (CodeQL default setup), dependency graph, Dependabot, vulnerability and malware alerts, security updates. Actions are limited to GitHub's own and this org's, must be pinned to a full commit, and get read-only access; GitHub's own Pages build works with that. **Enforce HTTPS** in Pages couldn't be checked from here.
+**GitHub settings already on** (checked 2026-12-30): Pages from `main`, a ruleset on `main` that blocks deleting it and force pushes, secret scanning with push protection, private vulnerability reporting, code scanning (CodeQL default setup), dependency graph, Dependabot, vulnerability and malware alerts, security updates. Actions are limited to GitHub's own and this org's, must be pinned to a full commit, and get read-only access; GitHub's own Pages build works with that. **Enforce HTTPS** in Pages couldn't be checked from here.
 
 **Done when,** for the first release: every line that code can test is in the self-test now, so the list is retired.
