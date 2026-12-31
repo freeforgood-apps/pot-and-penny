@@ -40,27 +40,12 @@ A free web app (project type 1) for picking recipes and getting one shopping lis
 - **Look** (approved in the plan): cream, deep green, tomato red, Figtree font, light and dark. This is now the shared look for new freeforgood-apps apps.
 
 ## Where things stand
-Version 1.0.0 is the first release: recipes, list, store links, your own recipes, typed prices with totals, backups with restore, daily copies and reminders, install, offline, About and the self-test. It passes in headless Chrome and on WebKitGTK (Safari's engine family, on Linux). The full security and accessibility checks are done; the one problem they found (the bottom bar covering the focused button) is fixed. Not tested on a real iPhone; the share sheet and the Home Screen app there are the main unknowns. The private preview page still has 0.4.0.
+Version 1.0.0 is the first release: recipes, list, store links, your own recipes, typed prices with totals, backups with restore, daily copies and reminders, install, offline, About and the self-test. It passes in headless Chrome and on WebKitGTK (Safari's engine family, on Linux). The full security and accessibility checks are done; the one problem they found (the bottom bar covering the focused button) is fixed. It's live since 2026-12-30, and the self-test passed there in Safari 27.4 on a real iPhone (136 checks). Still untested on a real iPhone: the share sheet, the Home Screen app and VoiceOver. The Walmart link still needs a real tap. The private preview page still has 0.4.0.
 
 ## Next up
-1. Going live (the owner said yes on 2026-12-30): make the repo public, turn on Pages from `main`, then the security settings below. This repo only allows actions pinned to a full commit, and GitHub's own Pages build might not be. If that build is blocked, that setting is the first place to look.
-2. The owner runs the self-test on a real iPhone, on the live site. Record it in `CHANGELOG.md`, here and in the README.
-3. Offer to add `rebuild.py`, `sw.js` and the self-test to the toolkit as templates.
+1. The owner adds a ruleset on `main` that blocks deleting it and force pushes. It's the last security setting; code scanning's first results also need a look.
+2. Offer to add `rebuild.py`, `sw.js` and the self-test to the toolkit as templates.
 
-**Security settings to turn on the day the repo goes public** (GitHub's free plan doesn't offer them on a private repo, or they only matter once it's public):
-- A ruleset on `main` that blocks deleting it and force pushes
-- Secret scanning with push protection
-- Private vulnerability reporting (`SECURITY.md` points people to it)
-- Code scanning (CodeQL default setup)
-- **Enforce HTTPS** in Pages
+**GitHub settings already on** (checked 2026-12-30): Pages from `main`, secret scanning with push protection, private vulnerability reporting, code scanning (CodeQL default setup), dependency graph, Dependabot, vulnerability and malware alerts, security updates. Actions are limited to GitHub's own and this org's, must be pinned to a full commit, and get read-only access; GitHub's own Pages build works with that. **Enforce HTTPS** in Pages couldn't be checked from here.
 
-Already on (checked 2026-12-30): dependency graph, Dependabot, vulnerability and malware alerts, security updates. Actions are limited to GitHub's own and this org's, must be pinned to a full commit, and get read-only access.
-
-**Done when:**
-- You can open the self-test from About, tap one button, and get a clear PASSED or FAILED report you can copy or email. *(Checked in headless Chrome; the report also came out right on WebKitGTK.)*
-- Running it never touches your real recipes, list, prices or backups. *(Checked in headless Chrome.)*
-- You can pick a recipe, tap once, and get a checklist, then open any ingredient at either store. *(Built; the Walmart link still needs a real tap.)*
-- Your recipes, prices and checkmarks are still there after you close it, even offline. *(Checked in headless Chrome.)*
-- You can add it to your Home Screen from the steps in About, and open it with no internet. *(Offline checked in headless Chrome; adding it needs the live site.)*
-- You can save a backup as a file or a code, wipe the app, and get every recipe, price and checkmark back. *(Checked in headless Chrome.)*
-- If something goes wrong, you can go back to a copy from one of the last 3 days you opened it, in two taps. *(Checked in headless Chrome.)*
+**Done when,** for the first release: every line that code can test is in the self-test now, so the list is retired.
