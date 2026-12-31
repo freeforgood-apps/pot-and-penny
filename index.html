@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-yL7ibVro79CuY2sXxllisvv2EUrMKQwB+5f/VzvD6dI='; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src data:; connect-src 'none'; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'; frame-src 'none'; media-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VQ2GJ/EnZnBiQWgI4NLb7g1aZON9fZY6YGSB432X/3k='; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src data:; connect-src 'none'; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'; frame-src 'none'; media-src 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Pot &amp; Penny</title>
 <meta name="claude:search" content="Pot &amp; Penny, a recipe picker and grocery checklist. Pick from twelve cheap, easy recipes, filter by diet, and get one combined shopping list grouped by aisle, with Walmart and Target search links on every item. Cream, deep green and tomato red, with drawn bowls. Also called a meal planner or shopping list app.">
@@ -78,13 +78,47 @@ label.top{display:block;font-weight:700;margin-bottom:4px}
 .foot{color:var(--soft);font-size:.95rem;margin:26px 0 8px;display:grid;gap:8px;max-width:68ch}
 nav{position:fixed;inset:auto 0 0;background:var(--card);border-top:1px solid var(--hair);padding-bottom:env(safe-area-inset-bottom,0px);z-index:2}
 nav div{display:flex;max-width:520px;margin:0 auto}
-nav button{flex:1;border:0;background:none;min-height:64px;font-weight:600;color:var(--soft);display:flex;align-items:center;justify-content:center;gap:9px;border-top:4px solid transparent}
+nav button{flex:1;border:0;background:none;min-height:66px;padding:4px 2px 6px;font-weight:600;font-size:1rem;color:var(--soft);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-top:4px solid transparent}
+nav button>span{display:flex;align-items:center;gap:6px}
 nav button[aria-current=page]{color:var(--ink);font-weight:800;border-top-color:var(--ok)}
 nav svg{width:25px;height:25px;flex:none}
 nav em{font-style:normal;background:var(--green);color:var(--on);border-radius:99px;min-width:26px;padding:1px 8px;font-size:.92rem;font-weight:700}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(80px + env(safe-area-inset-bottom,0px));z-index:3;width:max-content;max-width:calc(100% - 32px)}
 #toast div{background:#142119;color:#fff;border:1px solid #4d6353;border-radius:14px;padding:6px 8px 6px 18px;display:flex;align-items:center;gap:10px;min-height:52px;box-shadow:0 8px 24px rgb(0 0 0/.3)}
 #toast button{border:0;background:none;color:#ffc2b3;font-weight:800;padding:0 12px;text-decoration:underline}
+.top2{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:8px 0 14px}
+.top2 .count{margin:0}
+.tot{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin:0 0 8px}
+.tot div{background:var(--card);border-radius:14px;padding:10px 14px;box-shadow:inset 0 0 0 1.5px var(--hair)}
+.tot b{display:block;font-size:1.55rem;font-weight:800;line-height:1.15;font-variant-numeric:tabular-nums}
+.tot span{display:block;color:var(--soft);font-size:.95rem;line-height:1.3}
+.cmp{font-weight:700;margin:0 0 6px}
+.note{color:var(--soft);font-size:.95rem;margin:0 0 18px}
+.items .pay{display:block;font-size:.95rem;font-weight:650;color:var(--ok)}
+.pr{list-style:none;padding:0;margin:0 0 22px;display:grid;gap:0 32px;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr))}
+.pr li{padding:10px 0 12px;border-bottom:1px solid var(--hair)}
+.pr .hd{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:44px}
+.pr .hd b{font-weight:700;line-height:1.2;display:block}
+.pr .hd span{color:var(--soft);font-size:.95rem}
+.link{border:0;background:none;text-decoration:underline;font-weight:650;font-size:.95rem;padding:0 6px;min-width:44px;flex:none}
+.pr .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.pr .cell{display:flex;align-items:center;gap:6px}
+.pr .cell a{flex:none;display:inline-flex;align-items:center;min-height:44px;font-weight:700;font-size:.95rem;color:var(--ink)}
+.pr input{flex:1;width:100%;min-height:46px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);padding:6px 8px;font-size:17px;font-variant-numeric:tabular-nums}
+[aria-invalid=true]{border-color:var(--red)!important;box-shadow:0 0 0 1.5px var(--red)}
+.pr small,.err{display:block;font-size:.92rem;color:var(--soft);line-height:1.3;margin-top:3px}
+.err{color:var(--red);font-weight:650}
+.sub{font-size:1.2rem;font-weight:800;margin:0 0 2px}
+.fld label,.fld legend{display:block;font-weight:700;padding:0;margin-bottom:4px}
+.fld input:not([type=checkbox]),.fld textarea{width:100%;min-height:48px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);padding:9px 12px;font:inherit;font-size:17px}
+.fld textarea{min-height:150px;resize:vertical;line-height:1.5}
+.fld small{color:var(--soft);font-size:.95rem;display:block;margin-bottom:5px}
+::placeholder{color:var(--soft);opacity:1}
+fieldset{border:0;margin:0;padding:0}
+.fld .tick{display:flex;align-items:center;gap:12px;min-height:46px;font-weight:500;margin:0}
+.tick input{width:24px;height:24px;accent-color:var(--green);flex:none;margin:0}
+.duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start}
+.danger{color:var(--red)!important;box-shadow:inset 0 0 0 1.5px var(--red)!important}
 dialog{border:0;padding:0;background:var(--card);color:var(--ink);width:min(680px,100%);max-width:100%;max-height:92dvh;margin:auto auto 0;border-radius:22px 22px 0 0;overflow-y:auto;overscroll-behavior:contain}
 @media(min-width:700px){dialog{margin:auto;border-radius:22px}}
 dialog::backdrop{background:rgb(8 14 10/.6)}
@@ -107,8 +141,14 @@ dialog .row .btn{flex:1}
   <section id="v-recipes" aria-labelledby="hr">
     <h2 id="hr" class="vh">Recipes</h2>
     <div class="chips" id="chips" role="group" aria-label="Show only recipes that are"></div>
-    <p class="count" id="count" role="status"></p>
+    <div class="top2"><p class="count" id="count" role="status"></p><button class="btn plain" id="addOwn" type="button">Add your own</button></div>
     <ul class="grid" id="grid"></ul>
+  </section>
+  <section id="v-prices" aria-labelledby="hp" hidden>
+    <h2 id="hp">Prices</h2>
+    <p class="count">Type what one costs at each store. Your prices stay on this device, and the app does the math.</p>
+    <div id="ptotals"></div>
+    <div id="prows"></div>
   </section>
   <section id="v-list" aria-labelledby="hl" hidden>
     <h2 id="hl">Shopping list</h2>
@@ -122,7 +162,7 @@ dialog .row .btn{flex:1}
   </section>
   <div class="foot">
     <p>Diet tags are a guide, not medical advice. Brands differ, so check the label if you have an allergy.</p>
-    <p>Your list saves on this device automatically. Nothing is sent anywhere. A store button opens that store’s own website with the item’s name in the search.</p>
+    <p>Your recipes, list and prices save on this device automatically. Nothing is sent anywhere. A store button opens that store’s own website with the item’s name in the search.</p>
     <p>Pot &amp; Penny is not affiliated with Walmart® or Target®. It’s a free volunteer project, built with help from AI. Preview <span id="ver"></span>.</p>
   </div>
 </main>
@@ -131,9 +171,9 @@ dialog .row .btn{flex:1}
 <dialog id="dlg" aria-labelledby="dh"></dialog>
 <script>
 // ---- data ----
-const APP_VERSION = '0.1.0';
+const APP_VERSION = '0.2.0';
 const KEY = 'pot-and-penny-v1';
-// Amounts are whole quarters (4 = 1 cup), so adding them up is always exact.
+// Recipe amounts here are whole quarters (4 = 1 cup). The list adds up in 48ths, so thirds and teaspoons stay exact too.
 // Each item: [name, aisle, unit, what it contains, words to search at the store]
 const AISLES = ['Produce', 'Meat', 'Dairy and eggs', 'Frozen', 'Cans and jars', 'Pasta, rice and bread', 'Other', 'Check your kitchen first'];
 const ITEMS = {
@@ -197,6 +237,16 @@ const RECIPES = [
    steps:['Mix the oats, milk and yogurt in a big bowl.','Split between 4 jars or cups. Add the berries and a spoon of peanut butter to each.','Cover and put in the fridge overnight.','Slice the bananas on top in the morning. Finish them within 3 days.']},
 ];
 
+// What one pack usually is, and how much it covers in the item's own unit. Anything not here is priced each, or as one pack.
+const PACKS = {garlic:['1 head', 10], carrot:['1 lb bag', 6], celery:['1 bunch', 8], potato:['5 lb bag', 5], eggs:['1 dozen', 12], cheddar:['8 oz bag', 2], parmesan:['8 oz tub', 2],
+  turkey:['1 lb pack', 1], beef:['1 lb pack', 1], milk:['half gallon', 8], yogurt:['32 oz tub', 3.5], peas:['12 oz bag', 2], peascarrots:['12 oz bag', 2], berries:['16 oz bag', 3],
+  salsa:['16 oz jar', 1.75], broth:['32 oz carton', 4], pb:['16 oz jar', 1.75], rice:['2 lb bag', 4.5], pasta:['1 lb box', 1], lentils:['1 lb bag', 2.25], oats:['18 oz canister', 6],
+  corntort:['pack of 30', 30], flourtort:['pack of 8', 8]};
+// Other names people type for the items above.
+const ALIASES = {onion:'onion', scallions:'greenonion', cheddar:'cheddar', 'cheddar cheese':'cheddar', parmesan:'parmesan', 'parmesan cheese':'parmesan', 'chicken thighs':'thighs', cabbage:'cabbage', rice:'rice',
+  spinach:'spinach', lentils:'lentils', oats:'oats', 'vegetable oil':'oil', cumin:'cumin', 'garbanzo beans':'chickpeas', 'spaghetti noodles':'pasta', 'corn tortillas':'corntort', 'flour tortillas':'flourtort'};
+const PALETTES = [['#c9553a', '#f4e3b5', '#6fa644', '#e98a2e', '#c98f5a'], ['#2f5d62', '#f0c65a', '#cc3b2b', '#e6d3a3', '#7aa84a'], ['#e9a23b', '#7f2a1d', '#f6d667', '#d8442b', '#6fa644'], ['#6b4a8a', '#f3e6cf', '#e07b2f', '#74a94b', '#c4402c'], ['#3c6e47', '#e7bd7a', '#c8662f', '#fbeecb', '#5d9a45']];
+
 // ---- logic (plain functions, no screen) ----
 const contains = r => { const s = new Set(); for (const k in r.need) for (const a of ITEMS[k][3].split(' ')) if (a) s.add(a); return s; };
 const protein = r => Object.entries(r.need).reduce((t, [k, q]) => t + (PROTEIN[k] || 0) * q / 4, 0) / r.serves;
@@ -208,45 +258,210 @@ const FILTERS = {
   protein:['High protein', r => protein(r) >= 25],
   fast:['30 minutes or less', r => r.mins <= 30 && !r.late],
 };
-const matches = (r, on) => on.every(f => FILTERS[f][1](r));
+// The app can't know what's in a recipe you typed, so it uses the tags you ticked.
+const OWN_TAGS = ['veg', 'dairy', 'gluten', 'nuts', 'protein'];
+const matches = (r, on) => on.every(f => r.own ? (f === 'fast' ? r.mins > 0 && r.mins <= 30 : r.tags.includes(f)) : FILTERS[f][1](r));
 
+const ONE = 48;
+const FRACTIONS = [[6, '⅛'], [12, '¼'], [16, '⅓'], [18, '⅜'], [24, '½'], [30, '⅝'], [32, '⅔'], [36, '¾'], [42, '⅞'], [48, '']];
 function amount(q, unit) {
-  const whole = Math.floor(q / 4), part = ['', '¼', '½', '¾'][q % 4];
+  let whole = Math.floor(q / ONE), part = '';
+  if (q % ONE) { part = FRACTIONS.find(x => x[0] >= q % ONE)[1]; if (!part) whole++; }
   const num = (whole || '') + (whole && part ? ' ' : '') + part;
   if (!unit) return num;
-  if (['lb', 'tbsp', 'tsp'].includes(unit)) return num + ' ' + unit;
-  const size = unit.match(/^([\d.]+ oz) (\w+)$/);
-  if (size) return num + ' ' + size[2] + (q > 4 ? 's' : '') + ' (' + size[1] + (q > 4 ? ' each)' : ')');
-  return num + ' ' + unit + (q > 4 ? (unit.endsWith('ch') ? 'es' : 's') : '');
+  if (['lb', 'oz', 'g', 'kg', 'ml', 'l', 'tbsp', 'tsp'].includes(unit)) return num + ' ' + unit;
+  const size = unit.match(/^([\d.]+ oz) (\w+)$/), many = q > ONE;
+  if (size) return num + ' ' + size[2] + (many ? 's' : '') + ' (' + size[1] + (many ? ' each)' : ')');
+  return num + ' ' + unit + (many ? (/(ch|x|sh)$/.test(unit) ? 'es' : 's') : '');
 }
-// Adds every picked recipe into one list. Returns [{key, name, aisle, q, text, search}]
-function buildList(picks, custom) {
-  const sum = {};
-  for (const r of RECIPES) if (picks[r.id]) for (const k in r.need) sum[k] = (sum[k] || 0) + r.need[k] * picks[r.id];
-  const rows = Object.keys(ITEMS).filter(k => sum[k]).map(k => ({key:k, name:ITEMS[k][0], aisle:ITEMS[k][1], q:sum[k], text:amount(sum[k], ITEMS[k][2]), search:ITEMS[k][4]}));
-  for (const c of custom) rows.push({key:c.id, name:c.name, aisle:6, q:1, text:'', search:c.name, own:true});
+
+// Reads one typed line like "1 1/2 cups shredded cheddar" into {q, unit, name}. q is 0 when there's no amount.
+const FRAC = {'¼':12, '½':24, '¾':36, '⅓':16, '⅔':32, '⅛':6, '⅜':18, '⅝':30, '⅞':42};
+const UNITS = {};
+for (const line of ['cup cups c', 'tbsp tbsps tablespoon tablespoons tbs', 'tsp tsps teaspoon teaspoons', 'lb lbs pound pounds', 'oz ounce ounces', 'g gram grams', 'kg kilogram kilograms', 'ml', 'l liter liters',
+  'can cans', 'clove cloves', 'bunch bunches', 'head heads', 'stalk stalks', 'bag bags', 'pack packs package packages pkg', 'jar jars', 'box boxes', 'bottle bottles', 'slice slices', 'pinch pinches', 'stick sticks', 'carton cartons'])
+  for (const w of line.split(' ')) UNITS[w] = line.split(' ')[0];
+const CONTAINERS = 'cans?|bags?|packs?|packages?|jars?|box(?:es)?|bottles?|cartons?';
+function readAmount(text) {
+  let m;
+  if ((m = text.match(/^(\d{1,4})?\s*([¼½¾⅓⅔⅛⅜⅝⅞])\s*(.*)$/))) return [(+m[1] || 0) * ONE + FRAC[m[2]], m[3]];
+  if ((m = text.match(/^(?:(\d{1,4})\s+)?(\d{1,2})\s*[\/⁄]\s*(\d{1,2})(?!\d)\s*(.*)$/)) && +m[3]) return [Math.ceil((+m[1] || 0) * ONE + m[2] * ONE / m[3] - 1e-9), m[4]];
+  if ((m = text.match(/^(\d{1,4}(?:\.\d{1,3})?|\.\d{1,3})(?:\s*(?:-|–|to)\s*(\d{1,4}(?:\.\d{1,3})?))?(?!\d)\s*(.*)$/))) return [Math.ceil(Math.max(+m[1], +m[2] || 0) * ONE - 1e-9), m[3]];
+  return [0, text];
+}
+function parseLine(line) {
+  let text = cleanText(line, 120).replace(/^[-•*]\s+/, '');
+  if (new RegExp('^\\d+(\\.\\d+)?[ -]?(oz|ounces?)\\.?[ -]+(' + CONTAINERS + ')\\b', 'i').test(text)) text = '1 ' + text;
+  let [q, rest] = readAmount(text), unit = '';
+  if (q) {
+    rest = rest.replace(/^\([^)]*\)\s*/, '').replace(new RegExp('^\\d+(\\.\\d+)?[ -]?(oz|ounces?)\\.?[ -]+(?=(' + CONTAINERS + ')\\b)', 'i'), '');
+    const m = rest.match(/^([A-Za-z]+)\.?\s+(?:of\s+)?(.+)$/);
+    const u = m && (m[1] === 'T' ? 'tbsp' : m[1] === 't' ? 'tsp' : Object.hasOwn(UNITS, m[1].toLowerCase()) ? UNITS[m[1].toLowerCase()] : '');
+    if (u) { unit = u; rest = m[2]; }
+    else if (/^garlic cloves?\b/i.test(rest)) { unit = 'clove'; rest = 'garlic'; }
+  }
+  const name = rest.replace(/^\([^)]*\)\s*/, '').trim() || text;
+  return {q: Math.min(q, 9999 * ONE), unit, name: name[0].toUpperCase() + name.slice(1)};
+}
+// Words that don't change which item you'd grab off the shelf.
+const FLUFF = new Set('fresh freshly chopped diced minced large medium small sliced grated shredded peeled boneless skinless finely thinly roughly drained rinsed ripe canned'.split(' '));
+const singular = w => w.length < 4 || /(ss|us)$/.test(w) ? w : w.replace(/ies$/, 'y').replace(/oes$/, 'o').replace(/s$/, '');
+const plain = name => name.toLowerCase().split(/[,(]/)[0].replace(/[^\p{L}\p{N} ]/gu, ' ').split(' ').filter(Boolean).map(singular).join(' ');
+const noFluff = p => p.split(' ').filter(w => !FLUFF.has(w)).join(' ');
+const KNOWN = new Map();
+for (const k in ITEMS) for (const n of [ITEMS[k][0], ITEMS[k][4]]) for (const p of [plain(n), noFluff(plain(n))]) if (p && !KNOWN.has(p)) KNOWN.set(p, k);
+for (const a in ALIASES) KNOWN.set(plain(a), ALIASES[a]);
+KNOWN.delete('tomato'); // plain tomatoes are fresh ones, not the canned kind
+const SCALE = {tsp:['v', 1], tbsp:['v', 3], cup:['v', 48], oz:['w', 1], lb:['w', 16]};
+function convert(q, from, to) {
+  if (from === to || (from && to.endsWith(' ' + from))) return q;
+  const a = SCALE[from], b = SCALE[to];
+  return a && b && a[0] === b[0] ? Math.ceil(q * a[1] / b[1] - 1e-9) : null;
+}
+const looseKey = (name, unit) => 'x:' + (plain(name) || name.toLowerCase().replace(/\|/g, ' ')).slice(0, 60) + '|' + unit;
+const itemRowData = (k, q) => ({key:k, name:ITEMS[k][0], aisle:ITEMS[k][1], unit:ITEMS[k][2], q, search:ITEMS[k][4]});
+// Everything one batch of a recipe needs, as list rows.
+function needs(r) {
+  if (!r.own) return Object.entries(r.need).map(([k, q]) => itemRowData(k, q * ONE / 4));
+  return r.items.map(line => {
+    const p = parseLine(line), base = plain(p.name), k = KNOWN.get(base) || KNOWN.get(noFluff(base));
+    const q = k ? (p.q ? convert(p.q, p.unit, ITEMS[k][2]) : 0) : null;
+    if (q !== null) return itemRowData(k, q);
+    return {key:looseKey(p.name, p.unit), name:p.name, aisle:6, unit:p.unit, q:p.q, search:p.name.split(/[,(]/)[0].trim() || p.name};
+  });
+}
+// Adds every picked recipe into one list, in aisle order.
+function buildList(picks, custom, own = []) {
+  const sum = new Map();
+  for (const r of [...RECIPES, ...own]) if (picks[r.id]) for (const n of needs(r)) {
+    const at = sum.get(n.key);
+    if (at) at.q += n.q * picks[r.id]; else sum.set(n.key, {...n, q:n.q * picks[r.id]});
+  }
+  const order = Object.keys(ITEMS), spot = k => order.includes(k) ? order.indexOf(k) : 999;
+  const rows = [...sum.values()].sort((a, b) => spot(a.key) - spot(b.key));
+  for (const n of rows) { n.pk = n.key; n.text = n.q ? amount(n.q, n.unit) : 'as needed'; }
+  for (const c of custom) rows.push({key:c.id, pk:looseKey(c.name, ''), name:c.name, aisle:6, unit:'', q:ONE, text:'', search:c.name, extra:true});
   return rows;
 }
+
+// ---- prices ----
+const STORES = {w:'Walmart', t:'Target'};
+const STAPLES = 7;
+function readPrice(text) {
+  const m = String(text).trim().match(/^\$?\s*(\d{0,3})(?:[.,](\d{0,2}))?$/);
+  if (!m) return null;
+  const cents = (+m[1] || 0) * 100 + (m[2] ? +m[2].padEnd(2, '0') : 0);
+  return cents > 0 ? cents : null;
+}
+const money = cents => new Intl.NumberFormat('en-US', {style:'currency', currency:'USD'}).format(cents / 100);
+const plainMoney = cents => Math.floor(cents / 100) + '.' + String(cents % 100).padStart(2, '0');
+// What the price is for: {label, covers (in 48ths), byWeight}
+function packOf(row, saved) {
+  if (saved && saved.size) return {label:row.unit ? 'a pack with ' + amount(saved.size, row.unit) : 'a pack of ' + amount(saved.size, ''), covers:saved.size};
+  if (Object.hasOwn(PACKS, row.pk)) return {label:PACKS[row.pk][0], covers:PACKS[row.pk][1] * ONE};
+  if (row.unit === 'lb') return {label:'1 lb', covers:ONE, byWeight:true};
+  if (!row.unit) return {label:'each', covers:ONE};
+  if (/(can|bag|pack|jar|box|bottle|bunch|head|carton)$/.test(row.unit)) return {label:amount(ONE, row.unit), covers:ONE};
+  return {label:'1 pack', covers:Infinity};
+}
+const packsNeeded = (row, pack) => Math.max(1, Math.ceil(row.q / pack.covers - 1e-9));
+function costOf(row, saved, store) {
+  if (!saved || !saved[store]) return null;
+  const pack = packOf(row, saved);
+  return pack.byWeight && row.q ? Math.round(saved[store].c * row.q / ONE) : saved[store].c * packsNeeded(row, pack);
+}
+// Totals leave out kitchen staples, and always say how many items still have no price.
+function totals(rows, prices) {
+  const out = {count:0, w:{cents:0, priced:0}, t:{cents:0, priced:0}, both:{n:0, w:0, t:0}};
+  for (const row of rows) {
+    if (row.aisle === STAPLES) continue;
+    out.count++;
+    const c = {w:costOf(row, prices[row.pk], 'w'), t:costOf(row, prices[row.pk], 't')};
+    for (const s of ['w', 't']) if (c[s] !== null) { out[s].cents += c[s]; out[s].priced++; }
+    if (c.w !== null && c.t !== null) { out.both.n++; out.both.w += c.w; out.both.t += c.t; }
+  }
+  return out;
+}
+function compareText(t) {
+  if (!t.both.n) return '';
+  const gap = Math.abs(t.both.w - t.both.t);
+  return 'On the ' + t.both.n + (t.both.n === 1 ? ' item' : ' items') + ' priced at both stores, ' + (gap ? (t.both.w < t.both.t ? 'Walmart' : 'Target') + ' is ' + money(gap) + ' cheaper.' : 'they cost the same.');
+}
+const dayNumber = d => Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10)) / 864e5;
+const isDay = d => typeof d === 'string' && /^20\d\d-\d\d-\d\d$/.test(d) && new Date(dayNumber(d) * 864e5).toISOString().slice(0, 10) === d;
+const localDay = (n = new Date()) => n.getFullYear() + '-' + String(n.getMonth() + 1).padStart(2, '0') + '-' + String(n.getDate()).padStart(2, '0');
+function ageText(day, today) {
+  const n = dayNumber(today) - dayNumber(day), when = new Intl.DateTimeFormat('en-US', {month:'short', day:'numeric', timeZone:'UTC'}).format(dayNumber(day) * 864e5);
+  return n <= 0 ? 'saved today' : n > 30 ? when + ', may be old' : 'saved ' + when;
+}
+
 // An item stays checked only while you still have enough of it.
-const isDone = (row, checked) => (checked[row.key] || 0) >= row.q;
+const isDone = (row, checked) => (checked[row.key] || 0) >= Math.max(1, row.q);
 const storeUrl = (store, words) => (store === 'Walmart' ? 'https://www.walmart.com/search?q=' : 'https://www.target.com/s?searchTerm=') + encodeURIComponent(words);
-const cleanName = s => String(s).replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60);
-const fresh = () => ({v:1, picks:{}, checked:{}, custom:[], filters:[], draft:''});
+const cleanText = (s, max) => String(s).replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max).trim();
+const cleanName = s => cleanText(s, 60);
+const LIMITS = {own:100, items:40, steps:30, line:120, step:400, custom:100, prices:500};
+const lines = (text, max, size) => String(text).split(/\r?\n/).map(l => cleanText(l, size)).filter(Boolean).slice(0, max);
+const fresh = () => ({v:2, picks:{}, checked:{}, custom:[], filters:[], draft:'', own:[], prices:{}, forms:{}});
+// Version 1 counted in quarters. Version 2 counts in 48ths.
+const MIGRATE = {1: raw => {
+  const checked = {};
+  if (raw.checked && typeof raw.checked === 'object') for (const k of Object.keys(raw.checked)) checked[k] = k.startsWith('c-') ? ONE : raw.checked[k] * 12;
+  return {...raw, v:2, checked};
+}};
+function readForm(f) {
+  if (!f || typeof f !== 'object') return null;
+  const str = (k, max) => typeof f[k] === 'string' ? f[k].slice(0, max) : '';
+  return {name:str('name', 60), serves:str('serves', 3), mins:str('mins', 4), items:str('items', 6000), steps:str('steps', 14000), tags:OWN_TAGS.filter(t => Array.isArray(f.tags) && f.tags.includes(t))};
+}
+function readOwn(o) {
+  if (!o || typeof o !== 'object' || typeof o.id !== 'string' || !/^r-[\w-]{1,40}$/.test(o.id)) return null;
+  const list = (v, max, size) => Array.isArray(v) ? v.filter(x => typeof x === 'string').map(x => cleanText(x, size)).filter(Boolean).slice(0, max) : [];
+  const name = cleanName(typeof o.name === 'string' ? o.name : ''), items = list(o.items, LIMITS.items, LIMITS.line), int = (v, lo, hi, d) => Number.isInteger(v) && v >= lo && v <= hi ? v : d;
+  if (!name || !items.length) return null;
+  return {id:o.id, own:true, name, serves:int(o.serves, 1, 50, 4), mins:int(o.mins, 0, 1440, 0), items, steps:list(o.steps, LIMITS.steps, LIMITS.step), tags:OWN_TAGS.filter(t => Array.isArray(o.tags) && o.tags.includes(t))};
+}
+function readSavedPrice(p, key) {
+  if (!p || typeof p !== 'object') return null;
+  const out = {};
+  for (const s of ['w', 't']) if (p[s] && Number.isInteger(p[s].c) && p[s].c > 0 && p[s].c < 100000 && isDay(p[s].d)) out[s] = {c:p[s].c, d:p[s].d};
+  if (Number.isInteger(p.size) && p.size > 0 && p.size <= 9999 * ONE) out.size = p.size;
+  if (!out.w && !out.t && !out.size) return null;
+  if (key.startsWith('x:')) out.name = cleanText(typeof p.name === 'string' ? p.name : '', LIMITS.line) || key.slice(2).split('|')[0];
+  return out;
+}
+const isListKey = k => Object.hasOwn(ITEMS, k) || /^x:[^|]{1,60}\|[a-z]{0,8}$/.test(k);
 // Builds a clean state from known fields only, whatever was saved.
 function readState(raw) {
   const s = fresh();
-  if (!raw || typeof raw !== 'object' || raw.v !== 1) return s;
+  if (!raw || typeof raw !== 'object') return s;
+  while (Object.hasOwn(MIGRATE, raw.v)) raw = MIGRATE[raw.v](raw);
+  if (raw.v !== 2) return s;
   const own = (o, k) => o && typeof o === 'object' && Object.hasOwn(o, k) ? o[k] : undefined;
-  for (const r of RECIPES) { const n = own(raw.picks, r.id); if (Number.isInteger(n) && n >= 1 && n <= 5) s.picks[r.id] = n; }
-  if (Array.isArray(raw.custom)) for (const c of raw.custom.slice(0, 100)) {
+  if (Array.isArray(raw.own)) for (const o of raw.own) { const r = readOwn(o); if (r && s.own.length < LIMITS.own && !s.own.some(x => x.id === r.id)) s.own.push(r); }
+  for (const r of [...RECIPES, ...s.own]) { const n = own(raw.picks, r.id); if (Number.isInteger(n) && n >= 1 && n <= 5) s.picks[r.id] = n; }
+  if (Array.isArray(raw.custom)) for (const c of raw.custom.slice(0, LIMITS.custom)) {
     const name = cleanName(c && typeof c.name === 'string' ? c.name : '');
     if (name && typeof c.id === 'string' && /^c-[\w-]{1,40}$/.test(c.id)) s.custom.push({id:c.id, name});
   }
-  for (const k of [...Object.keys(ITEMS), ...s.custom.map(c => c.id)]) { const n = own(raw.checked, k); if (Number.isInteger(n) && n > 0 && n < 100000) s.checked[k] = n; }
+  const ids = new Set(s.custom.map(c => c.id));
+  if (raw.checked && typeof raw.checked === 'object') for (const k of Object.keys(raw.checked).slice(0, 2000)) { const n = raw.checked[k]; if ((ids.has(k) || isListKey(k)) && Number.isInteger(n) && n > 0 && n < 1e8) s.checked[k] = n; }
+  if (raw.prices && typeof raw.prices === 'object') for (const k of Object.keys(raw.prices).slice(0, LIMITS.prices)) if (isListKey(k)) { const p = readSavedPrice(raw.prices[k], k); if (p) s.prices[k] = p; }
+  for (const k of ['new', ...s.own.map(r => r.id)]) { const f = readForm(own(raw.forms, k)); if (f) s.forms[k] = f; }
   if (Array.isArray(raw.filters)) s.filters = Object.keys(FILTERS).filter(f => raw.filters.includes(f));
   if (typeof raw.draft === 'string') s.draft = raw.draft.slice(0, 60);
   return s;
 }
+// Turns the recipe form into a recipe, or says what's missing: {recipe} or {field, message}
+function formToRecipe(f, id) {
+  const name = cleanName(f.name), items = lines(f.items, LIMITS.items, LIMITS.line), serves = f.serves.trim() ? +f.serves : 4, mins = f.mins.trim() ? +f.mins : 0;
+  if (!name) return {field:'name', message:'Give your recipe a name.'};
+  if (!Number.isInteger(serves) || serves < 1 || serves > 50) return {field:'serves', message:'Use a whole number from 1 to 50.'};
+  if (!Number.isInteger(mins) || mins < 0 || mins > 1440) return {field:'mins', message:'Use whole minutes, like 30.'};
+  if (!items.length) return {field:'items', message:'Add at least one ingredient, one on each line.'};
+  return {recipe:readOwn({id, name, serves, mins, items, steps:lines(f.steps, LIMITS.steps, LIMITS.step), tags:f.tags})};
+}
+const recipeToForm = r => ({name:r.name, serves:String(r.serves), mins:r.mins ? String(r.mins) : '', items:r.items.join('\n'), steps:r.steps.join('\n'), tags:[...r.tags]});
 // ---- end logic ----
 
 // ---- saving ----
@@ -328,57 +543,196 @@ function togglePick(r) {
   if (state.picks[r.id]) change(() => { delete state.picks[r.id]; }, r.name + ' is off your list.', true);
   else change(() => { state.picks[r.id] = 1; }, r.name + ' is on your list.', true);
 }
+const everyRecipe = () => [...RECIPES, ...state.own];
+const listRows = () => buildList(state.picks, state.custom, state.own);
+const artOf = r => r.art || PALETTES[[...r.id].reduce((t, c) => t + c.charCodeAt(0), 0) % PALETTES.length];
 const pickLabel = r => state.picks[r.id] ? 'On your list ✓' : 'Add to list';
-const timeText = r => r.mins + ' min' + (r.late ? ', ' + r.late : '');
+const timeText = r => (r.mins ? r.mins + ' min' + (r.late ? ', ' + r.late : '') + ' · ' : '') + (r.mins ? 'serves ' : 'Serves ') + r.serves;
 
 function renderRecipes() {
   $('chips').replaceChildren(...Object.entries(FILTERS).map(([id, [name]]) =>
     button(name, {id:'f-' + id, 'aria-pressed':state.filters.includes(id)}, () => change(() => {
       state.filters = state.filters.includes(id) ? state.filters.filter(f => f !== id) : [...state.filters, id];
     }))));
-  const show = RECIPES.filter(r => matches(r, state.filters));
+  const show = [...state.own, ...RECIPES].filter(r => matches(r, state.filters));
   $('count').textContent = show.length ? show.length + (show.length === 1 ? ' recipe' : ' recipes') : 'Nothing fits all of those. Try turning one off.';
-  $('grid').replaceChildren(...show.map(r => el('li', null, {}, bowl(r.art, r.id), el('div', null, {class:'body'},
-    el('h3', r.name), el('p', timeText(r) + ' · serves ' + r.serves, {class:'meta'}),
+  $('grid').replaceChildren(...show.map(r => el('li', null, {}, bowl(artOf(r), r.id), el('div', null, {class:'body'},
+    el('h3', r.name), el('p', timeText(r) + (r.own ? ' · yours' : ''), {class:'meta'}),
     el('div', null, {class:'acts'},
       button('See recipe', {id:'s-' + r.id, class:'btn plain', 'aria-label':'See recipe: ' + r.name}, () => openRecipe(r)),
       button(pickLabel(r), {id:'p-' + r.id, class:'btn' + (state.picks[r.id] ? ' on' : ''), 'aria-label':pickLabel(r).replace(' ✓', '') + ': ' + r.name + (state.picks[r.id] ? '. Press to take it off.' : '')}, () => togglePick(r)))))));
 }
 
+function costText(r) {
+  const t = totals(needs(r).map(n => ({...n, pk:n.key})), state.prices);
+  return ['w', 't'].filter(s => t[s].priced).map(s => STORES[s] + ' ' + money(t[s].cents) + (t[s].priced < t.count ? ' (' + t[s].priced + ' of ' + t.count + ' items priced)' : '')).join(' · ');
+}
 function openRecipe(r) {
-  const d = $('dlg'), has = [...contains(r)].filter(a => a !== 'meat');
+  const d = $('dlg'), has = r.own ? [] : [...contains(r)].filter(a => a !== 'meat'), cost = costText(r);
   const pick = button(pickLabel(r), {class:'btn' + (state.picks[r.id] ? ' on' : '')}, () => { togglePick(r); d.close(); });
-  d.replaceChildren(bowl(r.art, r.id), el('div', null, {class:'in'},
+  const about = r.own ? (r.tags.length ? 'You tagged it: ' + r.tags.map(t => FILTERS[t][0].toLowerCase()).join(', ') + '.' : '')
+    : has.length ? 'Contains ' + has.join(', ') + '.' : 'No milk, egg, wheat, soy, peanuts or fish in the main ingredients. Brands differ, so check your labels.';
+  d.replaceChildren(bowl(artOf(r), r.id), el('div', null, {class:'in'},
     el('h2', r.name, {id:'dh', tabindex:'-1'}),
-    el('p', timeText(r) + ' · serves ' + r.serves + ' · about ' + Math.round(protein(r) / 5) * 5 + ' g protein each', {class:'meta'}),
-    el('p', has.length ? 'Contains ' + has.join(', ') + '.' : 'No milk, egg, wheat, soy, peanuts or fish in the main ingredients. Brands differ, so check your labels.', {class:'meta'}),
+    el('p', timeText(r) + (r.own ? '' : ' · about ' + Math.round(protein(r) / 5) * 5 + ' g protein each'), {class:'meta'}),
+    ...(about ? [el('p', about, {class:'meta'})] : []),
+    ...(cost ? [el('p', 'Buying whole packs: ' + cost + '. Kitchen staples not counted.', {class:'meta'})] : []),
     el('h3', 'What you need'),
-    el('ul', null, {}, ...Object.entries(r.need).map(([k, q]) => el('li', amount(q, ITEMS[k][2]) + ' ' + ITEMS[k][0].toLowerCase()))),
-    el('h3', 'How to make it'),
-    el('ol', null, {}, ...r.steps.map(s => el('li', s))),
-    el('p', 'Put leftovers in the fridge within 2 hours.', {class:'meta'}),
+    el('ul', null, {}, ...(r.own ? r.items.map(i => el('li', i)) : needs(r).map(n => el('li', amount(n.q, n.unit) + ' ' + n.name.toLowerCase())))),
+    ...(r.steps.length ? [el('h3', 'How to make it'), el('ol', null, {}, ...r.steps.map(s => el('li', s)))] : []),
+    r.own ? el('div', null, {class:'acts'}, button('Edit', {class:'btn plain', id:'editOwn'}, () => openForm(r)), deleteButton(r)) : el('p', 'Put leftovers in the fridge within 2 hours.', {class:'meta'}),
     el('div', null, {class:'row'}, button('Close', {class:'btn plain'}, () => d.close()), pick)));
-  d.showModal();
+  showDialog();
+}
+function showDialog() {
+  const d = $('dlg');
+  if (!d.open) d.showModal();
   d.scrollTop = 0;
   $('dh').focus({preventScroll:true});
+}
+function deleteButton(r) {
+  const b = button('Delete', {class:'btn plain danger', id:'delOwn'}, () => {
+    if (!b.dataset.armed) { b.dataset.armed = '1'; b.textContent = 'Tap again to delete'; setTimeout(() => { b.dataset.armed = ''; b.textContent = 'Delete'; }, 5000); return; }
+    $('dlg').close();
+    change(() => { state.own = state.own.filter(o => o.id !== r.id); delete state.picks[r.id]; delete state.forms[r.id]; }, r.name + ' deleted.', true);
+    $('main').focus({preventScroll:true});
+  });
+  return b;
+}
+
+// ---- your own recipe form ----
+const newId = p => p + (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + '-' + Math.floor(performance.now()));
+function openForm(r) {
+  const slot = r ? r.id : 'new', start = r ? recipeToForm(r) : {name:'', serves:'4', mins:'', items:'', steps:'', tags:[]};
+  if (!r && state.own.length >= LIMITS.own) { toast('That’s 100 of your own recipes, which is the most this app can hold.'); return; }
+  const d = $('dlg'), f = readForm(state.forms[slot]) || start, resumed = !!state.forms[slot];
+  const err = {}, box = {};
+  const field = (id, label, hint, tag, attrs) => {
+    const i = el(tag, null, {id:'rf-' + id, ...attrs, 'aria-describedby':(hint ? 'rh-' + id + ' ' : '') + 're-' + id});
+    i.value = f[id];
+    i.addEventListener('input', () => { f[id] = i.value; state.forms[slot] = f; save(); i.removeAttribute('aria-invalid'); err[id].textContent = ''; if (id === 'items') preview(); });
+    box[id] = i; err[id] = el('span', '', {class:'err', id:'re-' + id});
+    return el('div', null, {class:'fld'}, el('label', label, {for:'rf-' + id}), ...(hint ? [el('small', hint, {id:'rh-' + id})] : []), i, err[id]);
+  };
+  const seen = el('p', '', {class:'note', id:'rf-seen'});
+  const preview = () => { const n = lines(f.items, LIMITS.items, LIMITS.line); seen.textContent = n.length ? 'On your list this becomes: ' + needs({own:true, items:n}).map(x => (x.q ? amount(x.q, x.unit) + ' ' : '') + x.name.toLowerCase()).join(', ') + '.' : ''; };
+  const tick = t => { const i = el('input', null, {type:'checkbox', id:'rt-' + t}); i.checked = f.tags.includes(t); i.addEventListener('change', () => { f.tags = OWN_TAGS.filter(x => x === t ? i.checked : f.tags.includes(x)); state.forms[slot] = f; save(); }); return el('label', null, {class:'tick'}, i, FILTERS[t][0]); };
+  const form = el('form', null, {class:'in', autocomplete:'off', novalidate:''},
+    el('h2', r ? 'Edit your recipe' : 'Add your own recipe', {id:'dh', tabindex:'-1'}),
+    ...(resumed ? [el('p', 'Picked up where you left off.', {class:'meta'}), button(r ? 'Undo my changes' : 'Start over', {class:'btn plain'}, () => { delete state.forms[slot]; save(); openForm(r); })] : []),
+    field('name', 'Name', '', 'input', {maxlength:60}),
+    el('div', null, {class:'duo'}, field('serves', 'Serves', '', 'input', {inputmode:'numeric', maxlength:3}), field('mins', 'Minutes', '', 'input', {inputmode:'numeric', maxlength:4, placeholder:'Optional'})),
+    field('items', 'Ingredients', 'One on each line, like “2 cups rice” or “1 can black beans”.', 'textarea', {maxlength:6000}), seen,
+    field('steps', 'Steps', 'One on each line. You can leave this empty.', 'textarea', {maxlength:14000}),
+    el('fieldset', null, {class:'fld'}, el('legend', 'Diet tags'), el('small', 'Tick what’s true, so the filters can find it.'), ...OWN_TAGS.map(tick)),
+    el('div', null, {class:'row'}, button('Close', {class:'btn plain'}, () => d.close()), el('button', 'Save recipe', {class:'btn', id:'saveOwn'})));
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    const id = r ? r.id : newId('r-'), got = formToRecipe(f, id);
+    if (got.field) { box[got.field].setAttribute('aria-invalid', 'true'); err[got.field].textContent = got.message; box[got.field].focus(); return; }
+    d.close();
+    change(() => { state.own = r ? state.own.map(o => o.id === id ? got.recipe : o) : [got.recipe, ...state.own]; delete state.forms[slot]; }, got.recipe.name + ' saved.');
+    if ($('s-' + id)) $('s-' + id).focus();
+  });
+  d.replaceChildren(form);
+  preview();
+  showDialog();
+}
+
+// ---- prices screen ----
+function totalsBox(rows) {
+  const t = totals(rows, state.prices), left = s => t.count - t[s].priced;
+  if (!t.count) return [];
+  const cell = s => el('div', null, {}, el('span', STORES[s]), el('b', t[s].priced ? money(t[s].cents) : '–'), el('span', !t[s].priced ? 'No prices yet' : left(s) ? left(s) + (left(s) === 1 ? ' item has' : ' items have') + ' no price yet' : 'Every item priced'));
+  return [el('div', null, {class:'tot'}, cell('w'), cell('t')), ...(t.both.n ? [el('p', compareText(t), {class:'cmp'})] : []), el('p', 'Before tax, buying whole packs. Kitchen staples aren’t counted.', {class:'note'})];
+}
+function keepPrice(row, p) {
+  if (row.pk.startsWith('x:')) p.name = row.name;
+  if (p.w || p.t || p.size) state.prices[row.pk] = p; else delete state.prices[row.pk];
+}
+function priceRow(row, n) {
+  const saved = state.prices[row.pk], pack = packOf(row, saved), today = localDay();
+  const cell = s => {
+    const input = el('input', null, {id:'p' + s + '-' + n, inputmode:'decimal', maxlength:7, placeholder:'0.00', 'aria-label':STORES[s] + ' price for ' + row.name + ', ' + pack.label, 'aria-describedby':'pn' + s + '-' + n});
+    const now = () => state.prices[row.pk] && state.prices[row.pk][s];
+    const noteText = () => now() ? ageText(now().d, today) : '';
+    const note = el('small', noteText(), {id:'pn' + s + '-' + n});
+    if (now()) input.value = plainMoney(now().c);
+    input.addEventListener('input', () => {
+      const cents = readPrice(input.value);
+      if (!cents && input.value.trim()) return;
+      input.removeAttribute('aria-invalid');
+      if (cents && !state.prices[row.pk] && Object.keys(state.prices).length >= LIMITS.prices) { note.textContent = 'That’s the most prices this app can hold.'; return; }
+      const p = state.prices[row.pk] || {};
+      if (cents) p[s] = {c:cents, d:today}; else delete p[s];
+      keepPrice(row, p); save(); note.textContent = noteText(); $('ptotals').replaceChildren(...totalsBox(listRows()));
+    });
+    input.addEventListener('blur', () => {
+      const cents = readPrice(input.value);
+      if (cents) input.value = plainMoney(cents);
+      else if (input.value.trim()) { input.setAttribute('aria-invalid', 'true'); note.textContent = 'Try a price like 2.49. This isn’t saved yet.'; }
+    });
+    return el('div', null, {}, el('div', null, {class:'cell'}, shopLink(STORES[s], row), input), note);
+  };
+  const many = row.q && !pack.byWeight && pack.covers !== Infinity ? packsNeeded(row, pack) : 1;
+  const plainEach = !row.unit && !Object.hasOwn(PACKS, row.pk) && !(saved && saved.size);
+  return el('li', null, {}, el('div', null, {class:'hd'},
+    el('div', null, {}, el('b', row.name), el('span', (pack.label === 'each' ? 'Price each' : 'Price for ' + pack.label) + (many > 1 ? ' · you need ' + many : ''))),
+    ...(pack.byWeight || plainEach ? [] : [button('Size', {id:'ps-' + n, class:'link', 'aria-label':'Size of the pack you buy: ' + row.name}, () => openSize(row))])),
+    el('div', null, {class:'two'}, cell('w'), cell('t')));
+}
+function openSize(row) {
+  const d = $('dlg'), saved = state.prices[row.pk], pack = packOf(row, saved), unit = row.unit ? amount(2 * ONE, (row.unit.match(/[a-z]+$/) || ['pack'])[0]).replace(/^2 /, '') : 'pieces';
+  const input = el('input', null, {id:'sz', inputmode:'decimal', maxlength:7, 'aria-describedby':'sz-e'}), err = el('span', '', {class:'err', id:'sz-e'});
+  if (pack.covers !== Infinity) input.value = String(+(pack.covers / ONE).toFixed(3));
+  const store = size => { d.close(); change(() => { const p = state.prices[row.pk] || {}; if (size) p.size = size; else delete p.size; keepPrice(row, p); }, 'Pack size updated.'); };
+  const form = el('form', null, {class:'in', autocomplete:'off', novalidate:''},
+    el('h2', row.name, {id:'dh', tabindex:'-1'}),
+    el('p', 'Tell the app how much is in the pack you buy, so it knows how many you need.', {class:'meta'}),
+    el('div', null, {class:'fld'}, el('label', 'How many ' + unit + ' in one pack?', {for:'sz'}), input, err),
+    ...(saved && saved.size ? [button('Use the usual size', {class:'btn plain'}, () => store(0))] : []),
+    el('div', null, {class:'row'}, button('Close', {class:'btn plain'}, () => d.close()), el('button', 'Save size', {class:'btn', id:'saveSize'})));
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    const [q, rest] = readAmount(input.value.trim());
+    if (!q || rest || q > 9999 * ONE) { input.setAttribute('aria-invalid', 'true'); err.textContent = 'Use a number, like 5 or 2.5.'; input.focus(); return; }
+    store(q);
+  });
+  d.replaceChildren(form);
+  showDialog();
+}
+function renderPrices() {
+  const rows = listRows(), on = new Set(rows.map(r => r.pk)), seen = new Set();
+  const uniq = rows.filter(r => !seen.has(r.pk) && seen.add(r.pk));
+  const other = Object.keys(state.prices).filter(k => !on.has(k)).map(k => Object.hasOwn(ITEMS, k) ? {...itemRowData(k, 0), pk:k} : {key:k, pk:k, name:state.prices[k].name, aisle:6, unit:k.split('|')[1], q:0, search:state.prices[k].name});
+  let n = 0;
+  const block = (title, list) => list.length ? [el('h3', title, {class:'sub'}), el('ul', null, {class:'pr'}, ...list.map(r => priceRow(r, n++)))] : [];
+  $('ptotals').replaceChildren(...totalsBox(rows));
+  $('prows').replaceChildren(
+    ...(rows.length ? [] : [el('div', null, {class:'empty'}, el('p', 'Pick a recipe first, and its ingredients show up here ready for prices.'), button('Pick a recipe', {class:'btn'}, () => go('recipes')))]),
+    ...block('On your list', uniq.filter(r => r.aisle !== STAPLES)), ...block('Kitchen staples (not in the totals)', uniq.filter(r => r.aisle === STAPLES)), ...block('Other prices you’ve saved', other));
 }
 
 function shopLink(store, row) {
   return el('a', store, {href:storeUrl(store, row.search), target:'_blank', rel:'noopener noreferrer', 'aria-label':store + ': search for ' + row.name + ' (opens a new page)'});
 }
+function payText(row) {
+  const got = ['w', 't'].map(s => [s, costOf(row, state.prices[row.pk], s)]).filter(x => x[1] !== null);
+  return got.length ? [' ', el('span', got.map(([s, c]) => STORES[s] + ' ' + money(c)).join(' · '), {class:'pay'})] : [];
+}
 function itemRow(row) {
   const done = isDone(row, state.checked);
   const box = el('input', null, {type:'checkbox', id:'k-' + row.key});
   box.checked = done;
-  box.addEventListener('change', () => change(() => { if (box.checked) state.checked[row.key] = row.q; else delete state.checked[row.key]; }));
+  box.addEventListener('change', () => change(() => { if (box.checked) state.checked[row.key] = Math.max(1, row.q); else delete state.checked[row.key]; }));
   const shops = el('div', null, {class:'shops'}, shopLink('Walmart', row), shopLink('Target', row));
-  if (row.own) shops.append(button('✕', {'aria-label':'Remove ' + row.name}, () => { change(() => { state.custom = state.custom.filter(c => c.id !== row.key); delete state.checked[row.key]; }, row.name + ' removed.', true); $('addInput').focus({preventScroll:true}); }));
+  if (row.extra) shops.append(button('✕', {'aria-label':'Remove ' + row.name}, () => { change(() => { state.custom = state.custom.filter(c => c.id !== row.key); delete state.checked[row.key]; }, row.name + ' removed.', true); $('addInput').focus({preventScroll:true}); }));
   return el('li', null, done ? {class:'done'} : {},
-    el('label', null, {}, box, el('span', null, {}, el('span', row.name, {class:'nm'}), ' ', el('span', row.text, {class:'q'}))), shops);
+    el('label', null, {}, box, el('span', null, {}, el('span', row.name, {class:'nm'}), ' ', el('span', row.text, {class:'q'}), ...payText(row))), shops);
 }
 function renderList() {
-  const rows = buildList(state.picks, state.custom), done = rows.filter(r => isDone(r, state.checked)).length;
-  const picked = RECIPES.filter(r => state.picks[r.id]);
+  const rows = listRows(), done = rows.filter(r => isDone(r, state.checked)).length;
+  const picked = everyRecipe().filter(r => state.picks[r.id]);
   $('clear').hidden = !rows.length;
   resetClear();
   if (!rows.length) {
@@ -391,6 +745,7 @@ function renderList() {
   $('list').replaceChildren(
     el('p', done === rows.length ? 'All ' + rows.length + ' done. Time to cook!' : done + ' of ' + rows.length + ' checked off', {id:'prog'}),
     el('div', null, {class:'bar', 'aria-hidden':'true'}, el('i', null, {id:'fill'})),
+    ...(Object.keys(state.prices).length ? totalsBox(rows) : [el('p', 'Add prices in the Prices tab to see what this costs.', {class:'note'})]),
     el('ul', null, {class:'picked', 'aria-label':'Recipes on this list'}, ...picked.map(r => {
       const n = state.picks[r.id];
       return el('li', null, {}, el('b', r.name), el('div', null, {class:'step'},
@@ -406,11 +761,12 @@ function renderList() {
 }
 function icon(d) { return svg('svg', {viewBox:'0 0 24 24', fill:'none', stroke:'currentColor', 'stroke-width':2.2, 'stroke-linecap':'round', 'stroke-linejoin':'round', 'aria-hidden':'true'}, svg('path', {d})); }
 function renderTabs() {
-  const left = buildList(state.picks, state.custom).filter(r => !isDone(r, state.checked)).length;
-  $('tabs').replaceChildren(...[['recipes', 'Recipes', 'M3 11h18a9 9 0 0 1-6 8.5V21H9v-1.500A9 9 0 0 1 3 11zM8 7c0-2 2-2 2-4M14 7c0-2 2-2 2-4'], ['list', 'My list', 'M4 6l1.500 1.500L8 5M4 13l1.500 1.500L8 12M4 20l1.500 1.500L8 19M12 6.500h8M12 13.500h8M12 20.500h8']].map(([id, name, d]) => {
+  const left = listRows().filter(r => !isDone(r, state.checked)).length;
+  $('tabs').replaceChildren(...[['recipes', 'Recipes', 'M3 11h18a9 9 0 0 1-6 8.5V21H9v-1.500A9 9 0 0 1 3 11zM8 7c0-2 2-2 2-4M14 7c0-2 2-2 2-4'], ['list', 'My list', 'M4 6l1.500 1.500L8 5M4 13l1.500 1.500L8 12M4 20l1.500 1.500L8 19M12 6.500h8M12 13.500h8M12 20.500h8'], ['prices', 'Prices', 'M12 2.500v19M16.500 7c0-1.700-2-2.700-4.500-2.700S7.500 5.500 7.500 7.700c0 4.600 9.300 3 9.300 8 0 2.300-2.200 3.600-4.800 3.600S7 18 7 16']].map(([id, name, d]) => {
     const b = button(null, {id:'t-' + id, ...(tab === id ? {'aria-current':'page'} : {})}, () => go(id));
-    b.append(icon(d), name);
-    if (id === 'list' && left) b.append(el('em', left, {'aria-hidden':'true'}), el('span', ', ' + left + ' left to get', {class:'vh'}));
+    const text = el('span', name);
+    b.append(icon(d), text);
+    if (id === 'list' && left) text.append(el('em', left, {'aria-hidden':'true'}), el('span', ', ' + left + ' left to get', {class:'vh'}));
     return b;
   }));
 }
@@ -418,15 +774,18 @@ function render() {
   const at = document.activeElement && document.activeElement.id;
   $('v-recipes').hidden = tab !== 'recipes';
   $('v-list').hidden = tab !== 'list';
-  $('title').textContent = tab === 'list' ? 'Let’s go shopping' : 'What’s for dinner?';
-  $('sub').textContent = tab === 'list' ? 'Tap a store to see an item and its price there.' : 'Pick a few recipes and get one shopping list.';
+  $('v-prices').hidden = tab !== 'prices';
+  const [title, sub] = {recipes:['What’s for dinner?', 'Pick a few recipes and get one shopping list.'], list:['Let’s go shopping', 'Tap a store to see an item and its price there.'], prices:['What will it cost?', 'Check a price at the store, then type it in here.']}[tab];
+  $('title').textContent = title; $('sub').textContent = sub;
   renderRecipes(); renderList(); renderTabs();
+  if (tab === 'prices') renderPrices(); else $('prows').replaceChildren();
   if (at && $(at) && document.activeElement !== $(at)) $(at).focus({preventScroll:true});
 }
 function go(id) { tab = id; $('toast').replaceChildren(); render(); scrollTo(0, 0); $('main').focus({preventScroll:true}); }
 function resetClear() { clearTimeout(confirmTimer); $('clear').textContent = 'Start a new list'; $('clear').dataset.armed = ''; }
 
 // ---- events ----
+$('addOwn').addEventListener('click', () => openForm(null));
 $('clear').addEventListener('click', () => {
   if (!$('clear').dataset.armed) { $('clear').dataset.armed = '1'; $('clear').textContent = 'Tap again to clear everything'; confirmTimer = setTimeout(resetClear, 5000); return; }
   change(() => { state.picks = {}; state.checked = {}; state.custom = []; }, 'Fresh start.', true);
@@ -439,7 +798,7 @@ $('addForm').addEventListener('submit', e => {
   if (!name) { toast('Type an item first, like paper towels.'); return; }
   if (state.custom.length >= 100) { toast('That’s 100 extra items, which is the most this list can hold.'); return; }
   $('addInput').value = '';
-  change(() => { state.draft = ''; state.custom.push({id:'c-' + (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + '-' + state.custom.length), name}); }, name + ' added.');
+  change(() => { state.draft = ''; state.custom.push({id:newId('c-'), name}); }, name + ' added.');
 });
 $('dlg').addEventListener('click', e => { if (e.target === $('dlg')) $('dlg').close(); });
 // Another tab saved something newer, so use it.
