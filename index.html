@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VQ2GJ/EnZnBiQWgI4NLb7g1aZON9fZY6YGSB432X/3k='; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src data:; connect-src 'none'; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'; frame-src 'none'; media-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-C/cmezQC240vCGUuZJlDd0rPdmDGP9cXiaatGQn3du0='; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src data:; connect-src 'none'; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'; frame-src 'none'; media-src 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Pot &amp; Penny</title>
 <meta name="claude:search" content="Pot &amp; Penny, a recipe picker and grocery checklist. Pick from twelve cheap, easy recipes, filter by diet, and get one combined shopping list grouped by aisle, with Walmart and Target search links on every item. Cream, deep green and tomato red, with drawn bowls. Also called a meal planner or shopping list app.">
@@ -124,20 +124,46 @@ dialog{border:0;padding:0;background:var(--card);color:var(--ink);width:min(680p
 dialog::backdrop{background:rgb(8 14 10/.6)}
 dialog .in{padding:18px 20px calc(24px + env(safe-area-inset-bottom,0px));display:grid;gap:12px}
 dialog h2{font-size:1.75rem;line-height:1.1;font-weight:800;letter-spacing:-.015em}
-dialog h2:focus{outline:0}
+dialog h2:focus,#bk-note:focus{outline:0}
 dialog h3{font-size:1.15rem;font-weight:800;margin-top:8px}
 dialog ul{padding-left:20px;columns:2 220px}
 dialog ol{padding-left:24px;display:grid;gap:10px}
 dialog .row{display:flex;gap:8px;position:sticky;bottom:0;background:var(--card);padding:10px 0 4px}
 dialog .row .btn{flex:1}
 .save{color:var(--red);font-weight:700}
+.save .btn{display:block;margin:8px 0 18px}
+header .brandrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px;margin-bottom:8px}
+header .brandrow .brand{margin:0}
+#openBk{border:1.5px solid #b9d3c2;border-radius:999px;background:none;color:var(--on);padding:4px 15px;font-weight:600;font-size:1rem}
+header :focus-visible{outline-color:#fff}
+.box{background:var(--tint);border-radius:16px;padding:14px 16px 16px;margin:0 0 18px;display:grid;gap:12px;max-width:680px}
+.box .acts{margin:0;padding:0;flex-wrap:wrap}
+.fine{color:var(--soft);font-size:.95rem}
+.said{font-weight:650}
+.said:empty,.err:empty{display:none}
+dialog .copies{list-style:none;padding:0;margin:0;columns:auto;display:grid;gap:8px}
+.copies button{width:100%;text-align:left;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);padding:9px 14px;line-height:1.3}
+.copies b,.copies span{display:block}
+.copies span{color:var(--soft);font-size:.95rem}
+label.btn{display:flex;align-items:center;justify-content:center;min-height:44px;cursor:pointer;text-align:center}
+input.vh:focus-visible+label{outline:3px solid var(--red);outline-offset:3px}
+.fld textarea.code{min-height:96px;font-size:16px;overflow-wrap:anywhere}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
-<header><div class="wrap"><p class="brand">Pot &amp; Penny</p><h1 id="title">What’s for dinner?</h1><p id="sub">Pick a few recipes and get one shopping list.</p></div></header>
+<header><div class="wrap"><div class="brandrow"><p class="brand">Pot &amp; Penny</p><button id="openBk" type="button">Backups</button></div><h1 id="title">What’s for dinner?</h1><p id="sub">Pick a few recipes and get one shopping list.</p></div></header>
 <main class="wrap" id="main" tabindex="-1">
-  <p class="save" id="saveWarn" hidden>Not saving on this device. Your browser may be in private mode or out of space, so your list could be gone when you close this.</p>
+  <p class="save" id="saveWarn" hidden>Not saving on this device. Your browser may be in private mode or out of space, so your list could be gone when you close this. <button class="btn" id="warnBk" type="button">Back up now</button></p>
+  <section class="box" id="hold" aria-labelledby="holdT" hidden>
+    <h2 class="sub" id="holdT">Your saved data needs a look</h2>
+    <p id="holdText"></p>
+    <div class="acts" id="holdActs"></div>
+  </section>
+  <section class="box" id="nudge" aria-label="Backup reminder" hidden>
+    <p id="nudgeText"></p>
+    <div class="acts"><button class="btn" id="nudgeGo" type="button">Back up now</button><button class="btn plain" id="nudgeLater" type="button">Later</button></div>
+  </section>
   <section id="v-recipes" aria-labelledby="hr">
     <h2 id="hr" class="vh">Recipes</h2>
     <div class="chips" id="chips" role="group" aria-label="Show only recipes that are"></div>
@@ -162,17 +188,20 @@ dialog .row .btn{flex:1}
   </section>
   <div class="foot">
     <p>Diet tags are a guide, not medical advice. Brands differ, so check the label if you have an allergy.</p>
-    <p>Your recipes, list and prices save on this device automatically. Nothing is sent anywhere. A store button opens that store’s own website with the item’s name in the search.</p>
+    <p>Your recipes, list and prices save on this device automatically. Nothing is sent anywhere. Back up now and then, and you can always get them back. A store button opens that store’s own website with the item’s name in the search.</p>
     <p>Pot &amp; Penny is not affiliated with Walmart® or Target®. It’s a free volunteer project, built with help from AI. Preview <span id="ver"></span>.</p>
   </div>
 </main>
 <nav aria-label="Main"><div id="tabs"></div></nav>
 <div id="toast" role="status"></div>
+<div id="sr" class="vh" role="status"></div>
 <dialog id="dlg" aria-labelledby="dh"></dialog>
 <script>
 // ---- data ----
-const APP_VERSION = '0.2.0';
+const APP_VERSION = '0.3.0';
 const KEY = 'pot-and-penny-v1';
+// The private preview page sets this to true, because its frame blocks saving files.
+const PREVIEW = false;
 // Recipe amounts here are whole quarters (4 = 1 cup). The list adds up in 48ths, so thirds and teaspoons stay exact too.
 // Each item: [name, aisle, unit, what it contains, words to search at the store]
 const AISLES = ['Produce', 'Meat', 'Dairy and eggs', 'Frozen', 'Cans and jars', 'Pasta, rice and bread', 'Other', 'Check your kitchen first'];
@@ -462,21 +491,178 @@ function formToRecipe(f, id) {
   return {recipe:readOwn({id, name, serves, mins, items, steps:lines(f.steps, LIMITS.steps, LIMITS.step), tags:f.tags})};
 }
 const recipeToForm = r => ({name:r.name, serves:String(r.serves), mins:r.mins ? String(r.mins) : '', items:r.items.join('\n'), steps:r.steps.join('\n'), tags:[...r.tags]});
+// ---- backups ----
+const APP_ID = 'pot-and-penny', CODE_START = 'POTPENNY1:', DATA_V = 2;
+// From the toolkit. Returns clean data or throws an error with a friendly message. Nothing is saved here.
+const MAX_BACKUP_CHARS = 5_000_000;
+const BLOCKED_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+function parseBackup(text, { appId, dataVersion, isValid }) {
+  if (typeof text !== 'string' || !text.trim()) throw new Error('That backup is empty.');
+  if (text.length > MAX_BACKUP_CHARS) throw new Error('That backup is too big to be from this app.');
+  let data;
+  try {
+    data = JSON.parse(text, (key, value) => (BLOCKED_KEYS.has(key) ? undefined : value));
+  } catch {
+    throw new Error("That doesn't look like a backup from this app.");
+  }
+  if (!data || typeof data !== 'object' || data.app !== appId) {
+    throw new Error('That backup is from a different app.');
+  }
+  if (!Number.isInteger(data.v) || data.v < 1) throw new Error('That backup looks damaged, so nothing was changed.');
+  if (data.v > dataVersion) throw new Error('This backup is from a newer version. Update the app, then try again.');
+  if (!isValid(data)) throw new Error('That backup looks damaged, so nothing was changed.');
+  return data; // still run migrations, then show the confirm step before saving
+}
+const isObj = o => !!o && typeof o === 'object' && !Array.isArray(o);
+// The big pieces are the right kind of thing. readState still checks everything inside them.
+const shapeOk = d => isObj(d.picks) && ['checked', 'prices', 'forms'].every(k => d[k] === undefined || isObj(d[k])) && ['own', 'custom', 'filters'].every(k => d[k] === undefined || Array.isArray(d[k]));
+// Reads what's stored on the device: {state}, or {problem} when it must not be saved over.
+function openSaved(text) {
+  let raw;
+  try { raw = JSON.parse(text); } catch { return {problem:'damaged'}; }
+  if (!isObj(raw) || !Number.isInteger(raw.v) || raw.v < 1) return {problem:'damaged'};
+  if (raw.v > DATA_V) return {problem:'newer'};
+  return shapeOk(raw) ? {state:readState(raw)} : {problem:'damaged'};
+}
+const makeBackup = (s, at) => JSON.stringify({app:APP_ID, at, ...s});
+function toCode(text) {
+  const bytes = new TextEncoder().encode(text);
+  let out = '';
+  for (let i = 0; i < bytes.length; i += 8192) out += String.fromCharCode(...bytes.subarray(i, i + 8192));
+  return CODE_START + btoa(out);
+}
+// Takes a file's text or a pasted code (Notes may add line breaks or words around it) and gives back the JSON.
+function backupText(input) {
+  const text = String(input).replace(/^\ufeff/, '').trim(), at = text.indexOf(CODE_START);
+  if (!text) throw new Error('Paste your backup code first.');
+  if (at < 0 || text[0] === '{') return text;
+  if (text.length > MAX_BACKUP_CHARS * 2) throw new Error('That backup is too big to be from this app.');
+  try {
+    const code = text.slice(at + CODE_START.length).match(/^[A-Za-z0-9+/\s]*(?:=\s*){0,2}/)[0].replace(/\s/g, '');
+    const json = new TextDecoder('utf-8', {fatal:true}).decode(Uint8Array.from(atob(code), c => c.charCodeAt(0)));
+    JSON.parse(json);
+    return json;
+  } catch { throw new Error('That code didn’t work. Check you copied all of it.'); }
+}
+// {state, at, lost}: lost is how many things in it couldn't be read.
+function readBackup(input) {
+  const data = parseBackup(backupText(input), {appId:APP_ID, dataVersion:DATA_V, isValid:shapeOk}), s = readState(data), size = o => o ? Object.keys(o).length : 0;
+  return {state:s, at:isMoment(data.at) ? data.at : '', lost:['own', 'custom', 'prices'].reduce((n, k) => n + Math.max(0, size(data[k]) - size(s[k])), 0)};
+}
+const isMoment = t => typeof t === 'string' && /^20\d\d-\d\d-\d\dT[\d:.]{8,12}Z$/.test(t) && Number.isFinite(Date.parse(t));
+const hasStuff = s => !!(s.own.length || s.custom.length || s.draft.trim() || Object.keys(s.picks).length || Object.keys(s.prices).length || Object.keys(s.forms).length);
+function sumUp(s) {
+  const say = (n, one, many) => n ? [n + ' ' + (n === 1 ? one : many)] : [];
+  const parts = [...say(s.own.length, 'recipe of your own', 'recipes of your own'), ...say(Object.values(s.prices).filter(p => p.w || p.t).length, 'item with a price', 'items with prices'), ...say(Object.keys(s.picks).length, 'recipe on your list', 'recipes on your list'), ...say(s.custom.length, 'extra item', 'extra items')];
+  return parts.length ? parts.join(', ') : 'Nothing on the list';
+}
+const dayPlus = (d, n) => new Date((dayNumber(d) + n) * 864e5).toISOString().slice(0, 10);
+const dayName = d => new Intl.DateTimeFormat('en-US', {weekday:'short', month:'short', day:'numeric', timeZone:'UTC'}).format(dayNumber(d) * 864e5);
+// One copy for each of the last 3 days the app was opened, newest first: [{d, data}]
+const COPY_DAYS = 3;
+function readCopies(text) {
+  let list; try { list = JSON.parse(text); } catch { return []; }
+  return Array.isArray(list) ? list.filter(c => isObj(c) && isDay(c.d) && isObj(c.data)).map(c => ({d:c.d, data:c.data})).slice(0, COPY_DAYS) : [];
+}
+const addCopy = (list, d, data) => list.some(c => c.d === d) ? list : [{d, data}, ...list].slice(0, COPY_DAYS);
+// About backups: at = when the last one was made, n = changes since, first = day of the first of those, later = quiet until this day.
+function readMeta(text) {
+  let m; try { m = JSON.parse(text); } catch {}
+  if (!isObj(m)) m = {};
+  return {at:isMoment(m.at) ? m.at : '', n:Number.isInteger(m.n) && m.n > 0 ? Math.min(m.n, 1e6) : 0, first:isDay(m.first) ? m.first : '', later:isDay(m.later) ? m.later : ''};
+}
+const addChange = (m, today) => ({...m, n:m.n + 1, first:m.first || today});
+const daysSince = (m, today) => { const from = m.at ? localDay(new Date(m.at)) : m.first; return from ? Math.max(0, dayNumber(today) - dayNumber(from)) : 0; };
+// '' or 'first', 'due', 'overdue'. The same timing in every app.
+function reminder(m, today) {
+  if (!m.n || (!m.at && m.n < 5)) return '';
+  if (m.later && today < m.later && dayNumber(m.later) - dayNumber(today) <= 3) return '';
+  const days = daysSince(m, today);
+  if (days >= 30) return 'overdue';
+  if (!m.at) return 'first';
+  return (days >= 7 && m.n >= 10) || m.n >= 30 ? 'due' : '';
+}
+const snooze = (m, today) => ({...m, later:dayPlus(today, reminder(m, today) === 'overdue' ? 1 : 3)});
+const backedUpText = (m, today) => m.at ? 'Backed up ' + new Intl.RelativeTimeFormat('en-US', {numeric:'auto'}).format(-daysSince(m, today), 'day') : 'No backup yet';
+function nudgeWords(m, today) {
+  const kind = reminder(m, today), days = daysSince(m, today);
+  if (kind === 'first') return 'You’ve added a few things. Save a backup, so you can always get them back.';
+  if (kind === 'due') return 'Time for a fresh backup. You’ve made ' + m.n + ' changes since your last one.';
+  if (kind === 'overdue') return (m.at ? 'Your last backup was ' + days + ' days ago.' : 'You’ve been adding things for ' + days + ' days with no backup.') + ' A new one takes a few seconds.';
+  return '';
+}
 // ---- end logic ----
 
 // ---- saving ----
-let state = fresh(), canSave = true;
+const COPIES = KEY + '-copies', META = KEY + '-backup', DAMAGED = KEY + '-damaged';
+// held: 'damaged' or 'newer' while the stored data can't be used. Nothing is saved until the person chooses.
+let state = fresh(), canSave = true, held = '', lastText = null, copyDay = '', meta = readMeta(null), askedToKeep = false;
+function peek(k) { try { return localStorage.getItem(k); } catch { canSave = false; return null; } }
+function put(k, text) { try { localStorage.setItem(k, text); return localStorage.getItem(k) === text; } catch { return false; } }
 function load() {
-  let text = null;
-  try { text = localStorage.getItem(KEY); } catch { canSave = false; }
-  if (!text) return;
-  try { state = readState(JSON.parse(text)); }
-  catch { try { localStorage.setItem(KEY + '-damaged', text); } catch {} }
+  meta = readMeta(peek(META));
+  lastText = peek(KEY);
+  held = '';
+  if (!lastText) { state = fresh(); return; }
+  const got = openSaved(lastText);
+  if (!got.problem) { state = got.state; return; }
+  state = fresh(); held = got.problem;
+  put(DAMAGED, lastText);
+}
+// Keeps today's copy: the data as it was before today's first change.
+function keepCopy() {
+  const today = localDay();
+  if (copyDay === today || held) return;
+  copyDay = today;
+  const text = peek(KEY), got = text ? openSaved(text) : {problem:'none'};
+  if (got.problem || !hasStuff(got.state)) return;
+  const old = readCopies(peek(COPIES));
+  let next = addCopy(old, today, JSON.parse(text));
+  if (next === old) return;
+  while (next.length && !put(COPIES, JSON.stringify(next))) next = next.slice(0, -1);
 }
 function save() {
+  if (held) return;
+  keepCopy();
   const text = JSON.stringify(state);
-  try { localStorage.setItem(KEY, text); canSave = localStorage.getItem(KEY) === text; } catch { canSave = false; }
+  let ok = put(KEY, text), copies = ok ? [] : readCopies(peek(COPIES));
+  // Out of space: what you have now matters more than the oldest copies.
+  while (!ok && copies.length > 1) { copies = copies.slice(0, -1); if (!put(COPIES, JSON.stringify(copies))) break; ok = put(KEY, text); }
+  canSave = ok;
+  if (ok) { lastText = text; askToKeep(); }
   $('saveWarn').hidden = canSave;
+}
+// Asks the browser not to clear this data. Firefox shows a prompt for it, so skip it there.
+function askToKeep() {
+  if (askedToKeep || !navigator.storage || !navigator.storage.persist || /firefox/i.test(navigator.userAgent)) return;
+  askedToKeep = true;
+  navigator.storage.persist().catch(() => {});
+}
+function setMeta(m) { meta = m; put(META, JSON.stringify(m)); showBackup(); }
+function countChange() { if (!held) setMeta(addChange(meta, localDay())); }
+// Coming back to a tab that was asleep: use anything newer another tab saved.
+function catchUp() {
+  if (!canSave) return;
+  const text = peek(KEY);
+  if (canSave && text !== lastText) { load(); render(); }
+}
+// Puts a backup or copy in place of everything here, with Undo.
+function replaceAll(next, nextMeta, message) {
+  const before = held ? null : copyState(), beforeMeta = meta;
+  held = ''; state = next;
+  save(); setMeta(nextMeta);
+  $('addInput').value = state.draft;
+  if ($('dlg').open) $('dlg').close();
+  render(); showNudge();
+  toast(canSave ? message : 'It’s on your screen, but this device couldn’t save it.', before, beforeMeta);
+  $('main').focus({preventScroll:true});
+}
+function deleteAll() {
+  for (const k of [KEY, COPIES, META, DAMAGED]) try { localStorage.removeItem(k); } catch {}
+  load(); copyDay = localDay();
+  $('addInput').value = '';
+  $('dlg').close();
+  go('recipes'); toast(peek(KEY) === null ? 'Everything is deleted from this device.' : 'This device didn’t let the app delete it.');
 }
 
 // ---- building the screen ----
@@ -526,17 +712,18 @@ function bowl(art, id) {
 }
 
 let tab = 'recipes', confirmTimer = 0;
-function toast(text, undo) {
+function toast(text, undo, undoMeta) {
   const box = el('div', null, {}, el('span', text));
-  if (undo) box.append(button('Undo', {}, () => { state = undo; save(); render(); toast('Back the way it was.'); $('main').focus({preventScroll:true}); }));
+  if (undo) box.append(button('Undo', {}, () => { state = undo; save(); if (undoMeta) { setMeta(undoMeta); $('addInput').value = state.draft; } render(); toast('Back the way it was.'); $('main').focus({preventScroll:true}); }));
   $('toast').replaceChildren(box);
   clearTimeout(toast.t);
   toast.t = setTimeout(() => $('toast').replaceChildren(), undo ? 9000 : 4000);
 }
 const copyState = () => readState(JSON.parse(JSON.stringify(state)));
-function change(fn, message, canUndo) {
+// counts: does this add to the changes a backup would protect? Checkmarks and filters don't.
+function change(fn, message, canUndo, counts = true) {
   const before = copyState();
-  fn(); save(); render();
+  fn(); save(); if (counts) countChange(); render();
   if (message) toast(message, canUndo ? before : null);
 }
 function togglePick(r) {
@@ -553,7 +740,7 @@ function renderRecipes() {
   $('chips').replaceChildren(...Object.entries(FILTERS).map(([id, [name]]) =>
     button(name, {id:'f-' + id, 'aria-pressed':state.filters.includes(id)}, () => change(() => {
       state.filters = state.filters.includes(id) ? state.filters.filter(f => f !== id) : [...state.filters, id];
-    }))));
+    }, '', false, false))));
   const show = [...state.own, ...RECIPES].filter(r => matches(r, state.filters));
   $('count').textContent = show.length ? show.length + (show.length === 1 ? ' recipe' : ' recipes') : 'Nothing fits all of those. Try turning one off.';
   $('grid').replaceChildren(...show.map(r => el('li', null, {}, bowl(artOf(r), r.id), el('div', null, {class:'body'},
@@ -639,6 +826,115 @@ function openForm(r) {
   showDialog();
 }
 
+// ---- backups screen ----
+const announce = text => { ($('bk-sr') || $('sr')).textContent = text; };
+// A button that needs a second tap. kids are extra lines under its label.
+function twoTap(label, again, attrs, act, ...kids) {
+  const name = el('b', label), b = button(null, attrs, () => {
+    if (b.dataset.armed) { act(); return; }
+    b.dataset.armed = '1'; name.textContent = again; announce(again);
+    setTimeout(() => { b.dataset.armed = ''; name.textContent = label; announce(''); }, 5000);
+  });
+  b.append(name, ...kids);
+  return b;
+}
+function showBackup() {
+  const today = localDay();
+  $('openBk').textContent = held ? 'Backups' : backedUpText(meta, today);
+  $('hold').hidden = !held;
+  if (held || !canSave || !reminder(meta, today)) $('nudge').hidden = true;
+}
+// Only shows up when you open the app or switch screens, so nothing jumps while you're tapping.
+function showNudge() {
+  const words = held || !canSave ? '' : nudgeWords(meta, localDay());
+  $('nudgeText').textContent = words;
+  $('nudge').hidden = !words;
+}
+function showHold() {
+  if (!held) return;
+  $('holdText').textContent = (held === 'newer' ? 'It was saved by a newer version of this app. Try closing the app and opening it again while you’re online.' : 'It couldn’t be read, so it’s been set aside.') + ' Nothing new will save until you go back to a copy or a backup, or start fresh.';
+  $('holdActs').replaceChildren(button('See copies and backups', {class:'btn', id:'holdBk'}, openBackups),
+    twoTap('Start fresh', 'Tap again to start fresh', {class:'btn plain', id:'holdFresh'}, () => { held = ''; save(); render(); toast('Fresh start.'); $('main').focus({preventScroll:true}); }));
+}
+function openBackups() {
+  const d = $('dlg'), today = localDay();
+  const status = el('p', '', {id:'bk-status'}), said = el('p', '', {class:'said', id:'bk-said', role:'status'}), err = el('p', '', {class:'err', id:'bk-err', role:'alert'});
+  const found = el('div', null, {id:'bk-found'}), spare = el('div', null, {id:'bk-spare'});
+  const showStatus = () => { status.textContent = held ? 'Nothing is saving yet. Pick a copy or a backup below.' : (canSave ? 'Saved on this device. ' : 'Not saving on this device. ') + backedUpText(meta, localDay()) + '.'; };
+  const done = text => { setMeta({at:new Date().toISOString(), n:0, first:'', later:''}); spare.replaceChildren(); showStatus(); said.textContent = text; };
+  const nothing = () => { if (hasStuff(state)) return false; said.textContent = 'There’s nothing to back up yet. Pick a recipe first.'; return true; };
+  const saveFile = async () => {
+    if (nothing()) return;
+    const file = new File([makeBackup(state, new Date().toISOString())], 'pot-and-penny-backup-' + localDay() + '.json', {type:'application/json'});
+    if (navigator.canShare && navigator.canShare({files:[file]})) {
+      try { await navigator.share({files:[file]}); done('Backup saved. Keep the file somewhere you’ll find it, like Files or your email.'); return; }
+      catch (e) { if (e && e.name === 'AbortError') { said.textContent = 'You closed that before saving, so there’s no new backup.'; return; } }
+    }
+    const url = URL.createObjectURL(file), a = el('a', null, {download:file.name});
+    a.href = url; a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+    done('Backup saved to your downloads as ' + file.name + '.');
+  };
+  const copyCode = async () => {
+    if (nothing()) return;
+    const code = toCode(makeBackup(state, new Date().toISOString()));
+    try { await navigator.clipboard.writeText(code); done('Backup code copied. Paste it somewhere safe, like Notes. Copy all of it, even if it’s long.'); }
+    catch {
+      const box = el('textarea', null, {id:'bk-code', class:'code', readonly:'', 'aria-describedby':'bk-said'});
+      box.value = code;
+      said.textContent = 'Copying didn’t work here. Select all of this code and copy it yourself.';
+      spare.replaceChildren(el('div', null, {class:'fld'}, el('label', 'Your backup code', {for:'bk-code'}), box), button('I’ve saved the code', {class:'btn plain', id:'bk-kept'}, () => { done('Good. That code is your backup.'); $('bk-copy').focus(); }));
+      box.focus(); box.select();
+    }
+  };
+  // Shows what's in a backup. Nothing changes until the second tap.
+  const offer = text => {
+    err.textContent = ''; found.replaceChildren(); paste.removeAttribute('aria-invalid');
+    let got;
+    try { got = readBackup(text); } catch (e) { err.textContent = e.message; return false; }
+    const when = got.at ? ' from ' + dayName(localDay(new Date(got.at))) : '';
+    const note = el('p', 'This backup' + when + ' has: ' + sumUp(got.state).toLowerCase() + '.' + (got.lost ? ' ' + got.lost + (got.lost === 1 ? ' thing' : ' things') + ' in it couldn’t be read and will be left out.' : '') + ' It replaces everything in the app now.', {tabindex:'-1', id:'bk-note'});
+    found.replaceChildren(el('div', null, {class:'box'}, note, twoTap('Restore this backup', 'Tap again to replace everything', {class:'btn', id:'bk-restore'}, () =>
+      replaceAll(got.state, {at:got.at, n:0, first:'', later:''}, 'Your backup is back.'))));
+    note.focus();
+    return true;
+  };
+  const paste = el('textarea', null, {id:'bk-paste', class:'code', autocomplete:'off', autocapitalize:'off', spellcheck:'false', 'aria-describedby':'bk-err'});
+  const pick = el('input', null, {type:'file', id:'bk-file', class:'vh', accept:'.json,.txt,application/json,text/plain', 'aria-describedby':'bk-err'});
+  pick.addEventListener('change', async () => {
+    const file = pick.files[0];
+    if (!file) return;
+    try { offer(file.size > MAX_BACKUP_CHARS * 4 ? 'x'.repeat(MAX_BACKUP_CHARS + 1) : await file.text() || ' {'); } catch { err.textContent = 'That file couldn’t be opened. Try choosing it again.'; }
+    pick.value = '';
+  });
+  const check = () => { if (!offer(paste.value)) { paste.setAttribute('aria-invalid', 'true'); paste.focus(); } };
+  const copies = readCopies(peek(COPIES)).map(c => ({d:c.d, got:openSaved(JSON.stringify(c.data))})).filter(c => c.got.state);
+  d.replaceChildren(el('div', null, {class:'in'},
+    el('h2', 'Backups', {id:'dh', tabindex:'-1'}),
+    el('p', 'Your recipes, list and prices save on this device automatically. Nothing is sent anywhere. Back up now and then, and you can always get them back.'),
+    status,
+    ...(held ? [] : [
+      ...(PREVIEW ? [] : [button('Save a backup file', {class:'btn', id:'bk-save'}, saveFile)]),
+      button('Copy a backup code', {class:PREVIEW ? 'btn' : 'btn plain', id:'bk-copy'}, copyCode),
+      el('p', PREVIEW ? 'The code holds everything. Paste it into Notes. This preview page can’t save files.' : 'Both hold everything. The file can go to Files or email. The code can be pasted into Notes.', {class:'fine'})]),
+    said, spare,
+    el('h3', 'Get a backup back'),
+    ...(PREVIEW ? [] : [el('div', null, {}, pick, el('label', 'Choose a backup file', {for:'bk-file', class:'btn plain'}))]),
+    el('div', null, {class:'fld'}, el('label', PREVIEW ? 'Paste a backup code' : 'Or paste a backup code', {for:'bk-paste'}), paste), err,
+    button('Check this code', {class:'btn plain', id:'bk-check'}, check), found,
+    el('h3', 'Automatic copies'),
+    el('p', copies.length ? 'How things were at the start of the last days you opened the app. They live on this device only, so they don’t replace a backup.' : 'None yet. The app keeps a copy from each of the last 3 days you open it, starting the next day you use it.', {class:'fine'}),
+    ...(copies.length ? [el('ul', null, {class:'copies'}, ...copies.map((c, i) => el('li', null, {}, twoTap(c.d === today ? 'Today, before any changes' : dayName(c.d), 'Tap again to go back to this', {id:'bk-day-' + i}, () =>
+      replaceAll(c.got.state, addChange(meta, today), 'You’re back to ' + (c.d === today ? 'how today started.' : dayName(c.d) + '.')), el('span', sumUp(c.got.state))))))] : []),
+    el('h3', 'Delete everything'),
+    el('p', 'This clears your recipes, list, prices and copies from this device. It can’t be undone, so save a backup first if you might want them.', {class:'fine'}),
+    twoTap('Delete everything from this device', 'Tap again to delete everything', {class:'btn plain danger', id:'bk-delete'}, deleteAll),
+    el('div', null, {id:'bk-sr', class:'vh', role:'status'}),
+    el('div', null, {class:'row'}, button('Close', {class:'btn plain', id:'bk-close'}, () => d.close()))));
+  showStatus();
+  showDialog();
+}
+
 // ---- prices screen ----
 function totalsBox(rows) {
   const t = totals(rows, state.prices), left = s => t.count - t[s].priced;
@@ -667,6 +963,7 @@ function priceRow(row, n) {
       if (cents) p[s] = {c:cents, d:today}; else delete p[s];
       keepPrice(row, p); save(); note.textContent = noteText(); $('ptotals').replaceChildren(...totalsBox(listRows()));
     });
+    input.addEventListener('change', () => { if (readPrice(input.value) || !input.value.trim()) countChange(); });
     input.addEventListener('blur', () => {
       const cents = readPrice(input.value);
       if (cents) input.value = plainMoney(cents);
@@ -724,7 +1021,7 @@ function itemRow(row) {
   const done = isDone(row, state.checked);
   const box = el('input', null, {type:'checkbox', id:'k-' + row.key});
   box.checked = done;
-  box.addEventListener('change', () => change(() => { if (box.checked) state.checked[row.key] = Math.max(1, row.q); else delete state.checked[row.key]; }));
+  box.addEventListener('change', () => change(() => { if (box.checked) state.checked[row.key] = Math.max(1, row.q); else delete state.checked[row.key]; }, '', false, false));
   const shops = el('div', null, {class:'shops'}, shopLink('Walmart', row), shopLink('Target', row));
   if (row.extra) shops.append(button('✕', {'aria-label':'Remove ' + row.name}, () => { change(() => { state.custom = state.custom.filter(c => c.id !== row.key); delete state.checked[row.key]; }, row.name + ' removed.', true); $('addInput').focus({preventScroll:true}); }));
   return el('li', null, done ? {class:'done'} : {},
@@ -771,6 +1068,7 @@ function renderTabs() {
   }));
 }
 function render() {
+  showBackup();
   const at = document.activeElement && document.activeElement.id;
   $('v-recipes').hidden = tab !== 'recipes';
   $('v-list').hidden = tab !== 'list';
@@ -781,11 +1079,13 @@ function render() {
   if (tab === 'prices') renderPrices(); else $('prows').replaceChildren();
   if (at && $(at) && document.activeElement !== $(at)) $(at).focus({preventScroll:true});
 }
-function go(id) { tab = id; $('toast').replaceChildren(); render(); scrollTo(0, 0); $('main').focus({preventScroll:true}); }
+function go(id) { tab = id; $('toast').replaceChildren(); render(); showNudge(); scrollTo(0, 0); $('main').focus({preventScroll:true}); }
 function resetClear() { clearTimeout(confirmTimer); $('clear').textContent = 'Start a new list'; $('clear').dataset.armed = ''; }
 
 // ---- events ----
 $('addOwn').addEventListener('click', () => openForm(null));
+for (const id of ['openBk', 'warnBk', 'nudgeGo']) $(id).addEventListener('click', openBackups);
+$('nudgeLater').addEventListener('click', () => { setMeta(snooze(meta, localDay())); $('main').focus({preventScroll:true}); });
 $('clear').addEventListener('click', () => {
   if (!$('clear').dataset.armed) { $('clear').dataset.armed = '1'; $('clear').textContent = 'Tap again to clear everything'; confirmTimer = setTimeout(resetClear, 5000); return; }
   change(() => { state.picks = {}; state.checked = {}; state.custom = []; }, 'Fresh start.', true);
@@ -802,13 +1102,22 @@ $('addForm').addEventListener('submit', e => {
 });
 $('dlg').addEventListener('click', e => { if (e.target === $('dlg')) $('dlg').close(); });
 // Another tab saved something newer, so use it.
-addEventListener('storage', e => { if (e.key === KEY && e.newValue) { load(); render(); } });
+addEventListener('storage', e => {
+  if (e.key === KEY || e.key === null) { load(); render(); showHold(); }
+  else if (e.key === META) { meta = readMeta(e.newValue); showBackup(); }
+});
+const wake = () => { if (document.visibilityState !== 'visible') return; catchUp(); keepCopy(); showBackup(); showHold(); if (!$('dlg').open) showNudge(); };
+document.addEventListener('visibilitychange', wake);
+addEventListener('pageshow', e => { if (e.persisted) wake(); });
 
 load();
+keepCopy();
+showHold();
 $('ver').textContent = APP_VERSION;
 $('addInput').value = state.draft;
 $('saveWarn').hidden = canSave;
 render();
+showNudge();
 </script>
 </body>
 </html>

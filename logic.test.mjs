@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 const src = readFileSync(new URL('./index.html', import.meta.url), 'utf8');
 const code = src.slice(src.indexOf('// ---- data ----'), src.indexOf('// ---- end logic ----'));
-const L = new Function(code + ';return {parseLine,needs,readPrice,packOf,packsNeeded,costOf,totals,compareText,ageText,localDay,isDay,formToRecipe,recipeToForm,KNOWN,PACKS,MIGRATE,OWN_TAGS,ITEMS,AISLES,RECIPES,FILTERS,PROTEIN,contains,protein,matches,amount,buildList,isDone,storeUrl,cleanName,readState,fresh};')();
+const L = new Function(code + ';return {parseLine,needs,readPrice,packOf,packsNeeded,costOf,totals,compareText,ageText,localDay,isDay,formToRecipe,recipeToForm,KNOWN,PACKS,MIGRATE,OWN_TAGS,ITEMS,AISLES,RECIPES,FILTERS,PROTEIN,contains,protein,matches,amount,buildList,isDone,storeUrl,cleanName,readState,fresh,openSaved,makeBackup,toCode,backupText,readBackup,readMeta,readCopies,addCopy,addChange,reminder,snooze,backedUpText,nudgeWords,dayPlus,dayNumber,hasStuff,sumUp,parseBackup,ONE};')();
 
 test('every recipe is complete', () => {
   assert.equal(new Set(L.RECIPES.map(r => r.id)).size, L.RECIPES.length);
@@ -123,4 +123,61 @@ test('saved state round-trips, and bad parts drop out', () => {
   assert.deepEqual(L.readState(JSON.parse(JSON.stringify(s))), s);
   const bad = L.readState(JSON.parse('{"v":2,"own":[{"id":"bad","name":"x","items":["a"]},{"id":"r-1","name":"ok","items":[5,"egg"],"serves":-1},{"id":"r-1","name":"twin","items":["a"]}],"prices":{"__proto__":{"w":{"c":1,"d":"2026-12-30"}},"onion":{"w":{"c":-5,"d":"2026-12-30"}},"garlic":{"w":{"c":5,"d":"nope"}},"x:a|b|c":{"size":48}},"forms":{"r-x":{"name":"z"}}}'));
   assert.deepEqual(bad.prices, {}); assert.deepEqual(bad.forms, {}); assert.equal(bad.own.length, 1); assert.deepEqual(bad.own[0].items, ['egg']); assert.equal(bad.own[0].serves, 4);
+});
+const full = () => ({...L.fresh(), own:[own('r-1', ['1 onion', '2 cups jalapeño 🌶️'])], picks:{'r-1':2}, checked:{onion:96}, custom:[{id:'c-1', name:'Café “filters”'}], prices:{onion:{w:{c:99, d:'2026-12-30'}}}, filters:['veg'], draft:'pap', forms:{new:{name:'n', serves:'4', mins:'', items:'a\nb', steps:'', tags:[]}}});
+const AT = '2026-12-30T08:09:10.123Z';
+test('a backup brings everything back, as a file and as a code', () => {
+  const s = full(), json = L.makeBackup(s, AT), code = L.toCode(json);
+  assert.match(code, /^POTPENNY1:[A-Za-z0-9+/]+=*$/);
+  assert.equal(Buffer.from(code.slice(10), 'base64').toString('utf8'), json);
+  const wrapped = 'My backup\n' + code.replace(/(.{40})/g, '$1\n') + '\n';
+  for (const given of [json, '\ufeff' + json, code, wrapped]) assert.deepEqual(L.readBackup(given), {state:s, at:AT, lost:0});
+  const big = {...s, own:Array.from({length:100}, (_, i) => own('r-' + i, Array(40).fill('1 cup ' + 'é'.repeat(100))))};
+  assert.deepEqual(L.readBackup(L.toCode(L.makeBackup(big, AT))).state.own, big.own);
+});
+test('a version 1 backup still works', () => {
+  const got = L.readBackup(JSON.stringify({app:'pot-and-penny', v:1, picks:{}, checked:{onion:4}, custom:[], filters:[], draft:''}));
+  assert.equal(got.state.checked.onion, 48); assert.equal(got.state.v, 2); assert.equal(got.at, '');
+});
+test('bad backups say so and give nothing back', () => {
+  const s = full(), code = L.toCode(L.makeBackup(s, AT)), j = o => JSON.stringify({app:'pot-and-penny', ...s, ...o});
+  for (const [given, want] of [['', /Paste/], ['  ', /Paste/], [code.slice(0, -9), /Check you copied/], [code.slice(0, 60), /Check you copied/], ['POTPENNY1:', /Check you copied/], ['hello', /doesn't look/], ['{"a":', /doesn't look/], ['[]', /different app/], ['null', /different app/],
+    [j({app:'other'}), /different app/], [j({v:3}), /newer version/], [j({v:'2'}), /damaged/], [j({v:0}), /damaged/], [j({picks:[]}), /damaged/], [j({own:{}}), /damaged/], [j({prices:null}), /damaged/], ['x'.repeat(5_000_001), /too big/], ['POTPENNY1:' + 'A'.repeat(10_000_001), /too big/]])
+    assert.throws(() => L.readBackup(given), e => want.test(e.message), given.slice(0, 40));
+  const sly = L.readBackup(j({}).replace('"picks":{', '"extra":1,"__proto__":{"polluted":1},"picks":{"__proto__":5,'));
+  assert.deepEqual(sly.state, s); assert.equal({}.polluted, undefined);
+  assert.equal(L.readBackup(j({own:[...s.own, {id:'bad'}], custom:[{}, ...s.custom]})).lost, 2);
+});
+test('saved data that can’t be used is never treated as empty', () => {
+  for (const t of ['{', 'null', '[]', '5', '{}', '{"v":"2"}', '{"v":2}', '{"v":2,"picks":{},"own":{}}', '{"v":2,"picks":{},"prices":[]}']) assert.deepEqual(L.openSaved(t), {problem:'damaged'}, t);
+  assert.deepEqual(L.openSaved('{"v":3,"picks":{}}'), {problem:'newer'});
+  assert.deepEqual(L.openSaved(JSON.stringify(full())), {state:full()});
+  assert.ok(L.openSaved('{"v":1,"picks":{},"checked":{}}').state);
+});
+test('three daily copies, one a day', () => {
+  let list = [];
+  for (const d of ['2026-12-30', '2026-12-31', '2026-12-31', '2027-01-01', '2027-01-04']) list = L.addCopy(list, d, {v:2, picks:{}, d});
+  assert.deepEqual(list.map(c => c.d), ['2027-01-04', '2027-01-01', '2026-12-31']);
+  // A clock that was wrong once can't block new copies.
+  assert.deepEqual(L.addCopy([{d:'2030-01-01', data:{}}, {d:'2030-01-02', data:{}}, {d:'2030-01-03', data:{}}], '2027-01-05', {}).map(c => c.d), ['2027-01-05', '2030-01-01', '2030-01-02']);
+  assert.deepEqual(L.readCopies(JSON.stringify(list)), list);
+  for (const t of [null, '', '{', '{}', '[1,{"d":"nope","data":{}},{"d":"2027-01-01"}]']) assert.deepEqual(L.readCopies(t), []);
+});
+test('reminder timing', () => {
+  const today = '2027-03-01', ago = n => L.dayPlus(today, -n), noon = d => new Date(+d.slice(0, 4), d.slice(5, 7) - 1, +d.slice(8), 12).toISOString();
+  const never = (n, days) => L.reminder({at:'', n, first:ago(days), later:''}, today), had = (n, days, later = '') => L.reminder({at:noon(ago(days)), n, first:'', later}, today);
+  for (const [n, days, want] of [[0, 0, ''], [4, 0, ''], [4, 40, ''], [5, 0, 'first'], [5, 29, 'first'], [5, 30, 'overdue']]) assert.equal(never(n, days), want, 'never ' + n + ' ' + days);
+  for (const [n, days, want] of [[0, 60, ''], [9, 7, ''], [10, 6, ''], [10, 7, 'due'], [29, 0, ''], [30, 0, 'due'], [1, 29, ''], [1, 30, 'overdue']]) assert.equal(had(n, days), want, 'had ' + n + ' ' + days);
+  const due = {at:noon(ago(8)), n:12, first:'', later:''}, late = {...due, at:noon(ago(31))};
+  assert.equal(L.snooze(due, today).later, '2027-03-04'); assert.equal(L.snooze(late, today).later, '2027-03-02');
+  assert.equal(L.reminder(L.snooze(due, today), '2027-03-03'), ''); assert.equal(L.reminder(L.snooze(due, today), '2027-03-04'), 'due');
+  assert.equal(L.reminder({...due, later:'2031-01-01'}, today), 'due');
+  assert.deepEqual([0, 1, 5].map(n => L.backedUpText({at:noon(ago(n))}, today)), ['Backed up today', 'Backed up yesterday', 'Backed up 5 days ago']);
+  assert.equal(L.backedUpText(L.readMeta(null), today), 'No backup yet');
+  assert.match(L.nudgeWords(due, today), /12 changes/); assert.match(L.nudgeWords(late, today), /31 days ago/); assert.equal(L.nudgeWords(L.readMeta(null), today), '');
+  let m = L.readMeta('{"n":-4,"at":"soon","first":"x"}'); assert.deepEqual(m, {at:'', n:0, first:'', later:''});
+  m = L.addChange(L.addChange(m, '2027-01-01'), '2027-01-09'); assert.equal(m.n, 2); assert.equal(m.first, '2027-01-01');
+});
+test('day math across leap years, month ends and years', () => {
+  for (let i = 0, d = new Date(Date.UTC(2027, 11, 25)); i < 500; i++) { const day = new Date(d.getTime() + i * 864e5).toISOString().slice(0, 10); assert.equal(L.dayPlus('2027-12-25', i), day); assert.equal(L.dayPlus(day, -i), '2027-12-25'); }
 });
